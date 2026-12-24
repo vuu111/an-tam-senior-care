@@ -6,9 +6,10 @@ const STORAGE_URL_KEY = 'sc_api_base_url';
 const TOKEN_KEY = 'sc_token';
 
 export const DEFAULT_API_URL =
-  Platform.OS === 'android'
+  process.env.EXPO_PUBLIC_API_URL ||
+  (Platform.OS === 'android'
     ? 'http://10.0.2.2:5000/api'
-    : 'http://localhost:5000/api';
+    : 'http://localhost:5000/api');
 
 let cachedBaseUrl = DEFAULT_API_URL;
 

@@ -39,6 +39,22 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Public mobile app / APK metadata
+app.get('/api/app/info', (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      name: 'An Tâm Senior Care',
+      version: '1.0.0',
+      platform: 'Android (React Native / Expo)',
+      packageName: 'vn.antam.seniorcare',
+      minAndroid: '8.0',
+      apkUrl: process.env.APK_DOWNLOAD_URL || '',
+      githubUrl: 'https://github.com/vuu111/an-tam-senior-care',
+    },
+  });
+});
+
 // MVC REST API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);

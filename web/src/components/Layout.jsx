@@ -22,7 +22,7 @@ export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = [
-    { to: '/', label: 'Tổng quan', icon: LayoutDashboard, roles: ['admin', 'caregiver', 'family'] },
+    { to: '/dashboard', label: 'Tổng quan', icon: LayoutDashboard, roles: ['admin', 'caregiver', 'family'] },
     { to: '/seniors', label: 'Hồ sơ người cao tuổi', icon: Users, roles: ['admin', 'caregiver', 'family'] },
     { to: '/shifts', label: 'Ca hỗ trợ sinh hoạt', icon: CalendarClock, roles: ['admin', 'caregiver', 'family'] },
     { to: '/requests', label: 'Yêu cầu gia đình', icon: MessageSquareHeart, roles: ['admin', 'caregiver', 'family'] },
@@ -33,7 +33,7 @@ export default function Layout() {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/welcome');
   };
 
   return (
@@ -84,6 +84,9 @@ export default function Layout() {
               <div className="user-role">{ROLE_LABELS[user?.role] || user?.role}</div>
             </div>
           </div>
+          <NavLink to="/welcome" className="btn btn-soft btn-sm" style={{ justifyContent: 'center' }}>
+            Trang giới thiệu & Tải APK
+          </NavLink>
           <button className="btn btn-secondary btn-sm" onClick={handleLogout}>
             <LogOut size={15} />
             <span>Đăng xuất</span>

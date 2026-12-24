@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { HeartPulse, CalendarCheck2, NotebookPen, BarChart3 } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, HeartPulse, CalendarCheck2, NotebookPen, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../api/client';
 
 export default function LoginPage() {
   const { login, register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const demoEmail = searchParams.get('demo');
+
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({
     fullName: '',
-    email: 'admin@antam.vn',
+    email: demoEmail || 'admin@antam.vn',
     password: 'Password@123',
     phone: '',
     role: 'family',
@@ -28,7 +31,7 @@ export default function LoginPage() {
       } else {
         await register(form);
       }
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -41,7 +44,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(email, 'Password@123');
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -50,58 +53,96 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-layout">
-      <div className="login-hero">
-        <div>
+    <div className="login-layout" style={{ background: '#faf9f6' }}>
+      <div
+        className="login-hero"
+        style={{
+          backgroundImage:
+            'linear-gradient(180deg, rgba(13,13,13,0.58) 0%, rgba(13,13,13,0.82) 100%), url(/images/hero-care.jpg)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <Link
+            to="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              color: 'rgba(255,255,255,0.85)',
+              fontSize: 12,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              marginBottom: 32,
+            }}
+          >
+            <ArrowLeft size={15} /> Về trang giới thiệu
+          </Link>
+
           <div className="row-gap">
             <div
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: 12,
-                background: 'rgba(255,255,255,0.18)',
+                width: 40,
+                height: 40,
+                borderRadius: '50%',
+                border: '1.5px solid rgba(255,255,255,0.75)',
                 display: 'grid',
                 placeItems: 'center',
               }}
             >
-              <HeartPulse size={24} />
+              <HeartPulse size={20} />
             </div>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 18 }}>An Tâm Senior Care</div>
-              <div style={{ fontSize: 12, opacity: 0.85 }}>Hệ thống Chăm sóc Người Cao Tuổi</div>
+              <div style={{ fontWeight: 700, fontSize: 15, letterSpacing: '0.16em', textTransform: 'uppercase' }}>
+                An Tâm
+              </div>
+              <div style={{ fontSize: 11, opacity: 0.78, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                Senior Care Platform
+              </div>
             </div>
           </div>
 
-          <h1>Chăm sóc tận tâm, kết nối gia đình mỗi ngày</h1>
-          <p style={{ opacity: 0.88, maxWidth: 460, fontSize: 15, lineHeight: 1.6 }}>
+          <h1
+            style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontWeight: 400,
+              fontSize: 'clamp(34px, 4vw, 52px)',
+              lineHeight: 1.08,
+              letterSpacing: '-0.02em',
+            }}
+          >
+            Chăm sóc tận tâm, kết nối gia đình mỗi ngày.
+          </h1>
+          <p style={{ opacity: 0.86, maxWidth: 460, fontSize: 14.5, lineHeight: 1.65 }}>
             Nền tảng dùng chung giữa Website và ứng dụng Android giúp điều phối ca hỗ trợ sinh hoạt,
             xác nhận công việc, cập nhật nhật ký sức khỏe và gửi báo cáo minh bạch tới người thân.
           </p>
 
           <div className="login-feature-list">
-            <div className="login-feature">
-              <CalendarCheck2 size={20} style={{ marginTop: 2, flexShrink: 0 }} />
+            <div className="login-feature" style={{ borderRadius: 0 }}>
+              <CalendarCheck2 size={18} style={{ marginTop: 2, flexShrink: 0 }} />
               <div>
                 <div style={{ fontWeight: 600 }}>Quản lý ca hỗ trợ & checklist</div>
-                <div style={{ fontSize: 12.5, opacity: 0.85 }}>
+                <div style={{ fontSize: 12.5, opacity: 0.8 }}>
                   Người chăm sóc nhận ca, tích xác nhận từng công việc và bàn giao rõ ràng.
                 </div>
               </div>
             </div>
-            <div className="login-feature">
-              <NotebookPen size={20} style={{ marginTop: 2, flexShrink: 0 }} />
+            <div className="login-feature" style={{ borderRadius: 0 }}>
+              <NotebookPen size={18} style={{ marginTop: 2, flexShrink: 0 }} />
               <div>
                 <div style={{ fontWeight: 600 }}>Nhật ký sinh hiệu & yêu cầu gia đình</div>
-                <div style={{ fontSize: 12.5, opacity: 0.85 }}>
+                <div style={{ fontSize: 12.5, opacity: 0.8 }}>
                   Ghi nhận huyết áp, nhịp tim, bữa ăn, thuốc men và tiếp nhận dặn dò từ người thân.
                 </div>
               </div>
             </div>
-            <div className="login-feature">
-              <BarChart3 size={20} style={{ marginTop: 2, flexShrink: 0 }} />
+            <div className="login-feature" style={{ borderRadius: 0 }}>
+              <BarChart3 size={18} style={{ marginTop: 2, flexShrink: 0 }} />
               <div>
                 <div style={{ fontWeight: 600 }}>Báo cáo tổng hợp cho gia đình</div>
-                <div style={{ fontSize: 12.5, opacity: 0.85 }}>
+                <div style={{ fontSize: 12.5, opacity: 0.8 }}>
                   Biểu đồ xu hướng sức khỏe, tỷ lệ hoàn thành ca và cảnh báo cần theo dõi.
                 </div>
               </div>
@@ -109,17 +150,17 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div style={{ fontSize: 12, opacity: 0.72, position: 'relative', zIndex: 1 }}>
-          Đề tài 20: Senior Care – NodeJS · Express · MongoDB · REST API · React Native (Expo)
+        <div style={{ fontSize: 11.5, opacity: 0.72, position: 'relative', zIndex: 1, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+          Đề tài 20: Senior Care – NodeJS · Express · MongoDB · React Native
         </div>
       </div>
 
       <div className="login-form-pane">
-        <div className="login-card">
-          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>
+        <div className="login-card" style={{ borderRadius: 0, borderColor: 'rgba(13,13,13,0.14)', padding: 36 }}>
+          <h2 style={{ margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontSize: 30, fontWeight: 400, color: '#0d0d0d' }}>
             {mode === 'login' ? 'Đăng nhập hệ thống' : 'Tạo tài khoản mới'}
           </h2>
-          <p className="muted" style={{ margin: '6px 0 20px', fontSize: 13 }}>
+          <p className="muted" style={{ margin: '8px 0 22px', fontSize: 13 }}>
             {mode === 'login'
               ? 'Nhập tài khoản để truy cập bảng điều khiển An Tâm.'
               : 'Đăng ký vai trò Gia đình hoặc Người chăm sóc.'}
@@ -134,6 +175,7 @@ export default function LoginPage() {
                   <label className="form-label">Họ và tên</label>
                   <input
                     className="input"
+                    style={{ borderRadius: 0 }}
                     required
                     value={form.fullName}
                     onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -144,6 +186,7 @@ export default function LoginPage() {
                   <label className="form-label">Số điện thoại</label>
                   <input
                     className="input"
+                    style={{ borderRadius: 0 }}
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="09xxxxxxxx"
@@ -153,6 +196,7 @@ export default function LoginPage() {
                   <label className="form-label">Vai trò</label>
                   <select
                     className="select"
+                    style={{ borderRadius: 0 }}
                     value={form.role}
                     onChange={(e) => setForm({ ...form, role: e.target.value })}
                   >
@@ -167,6 +211,7 @@ export default function LoginPage() {
               <label className="form-label">Email</label>
               <input
                 className="input"
+                style={{ borderRadius: 0 }}
                 type="email"
                 required
                 value={form.email}
@@ -179,6 +224,7 @@ export default function LoginPage() {
               <label className="form-label">Mật khẩu</label>
               <input
                 className="input"
+                style={{ borderRadius: 0 }}
                 type="password"
                 required
                 minLength={6}
@@ -188,8 +234,21 @@ export default function LoginPage() {
               />
             </div>
 
-            <div className="form-group full" style={{ marginTop: 4 }}>
-              <button className="btn btn-primary" style={{ width: '100%', padding: '11px' }} disabled={submitting}>
+            <div className="form-group full" style={{ marginTop: 6 }}>
+              <button
+                className="btn"
+                style={{
+                  width: '100%',
+                  padding: '13px',
+                  borderRadius: 0,
+                  background: '#0d0d0d',
+                  color: '#fff',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.12em',
+                  fontSize: 12,
+                }}
+                disabled={submitting}
+              >
                 {submitting ? 'Đang xử lý...' : mode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
               </button>
             </div>
@@ -199,7 +258,7 @@ export default function LoginPage() {
             <button
               type="button"
               className="btn btn-sm"
-              style={{ color: 'var(--primary)' }}
+              style={{ color: '#0d0d0d', textDecoration: 'underline' }}
               onClick={() => {
                 setMode(mode === 'login' ? 'register' : 'login');
                 setError('');
@@ -211,13 +270,14 @@ export default function LoginPage() {
 
           {mode === 'login' && (
             <div className="demo-accounts">
-              <div className="muted" style={{ fontSize: 12, fontWeight: 600 }}>
-                Đăng nhập nhanh tài khoản mẫu (Mật khẩu: Password@123)
+              <div className="muted" style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                Đăng nhập nhanh mẫu (MK: Password@123)
               </div>
               <div className="demo-grid">
                 <button
                   type="button"
-                  className="btn btn-soft btn-sm"
+                  className="btn btn-secondary btn-sm"
+                  style={{ borderRadius: 0 }}
                   disabled={submitting}
                   onClick={() => quickLogin('admin@antam.vn')}
                 >
@@ -225,7 +285,8 @@ export default function LoginPage() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-soft btn-sm"
+                  className="btn btn-secondary btn-sm"
+                  style={{ borderRadius: 0 }}
                   disabled={submitting}
                   onClick={() => quickLogin('mai.care@antam.vn')}
                 >
@@ -233,7 +294,8 @@ export default function LoginPage() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-soft btn-sm"
+                  className="btn btn-secondary btn-sm"
+                  style={{ borderRadius: 0 }}
                   disabled={submitting}
                   onClick={() => quickLogin('ha.family@antam.vn')}
                 >

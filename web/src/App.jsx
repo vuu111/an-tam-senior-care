@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import Layout from './components/Layout';
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import SeniorsPage from './pages/SeniorsPage';
@@ -15,7 +16,7 @@ function ProtectedRoute({ children, roles }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="empty-state">Đang kiểm tra phiên đăng nhập...</div>;
   if (!user) return <Navigate to="/login" replace />;
-  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/dashboard" replace />;
   return children;
 }
 
@@ -25,23 +26,27 @@ export default function App() {
       <ToastProvider>
         <BrowserRouter>
           <Routes>
+            {/* Public Squarespace-inspired editorial homepage */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/welcome" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
+
+            {/* Authenticated management & family portal */}
             <Route
-              path="/"
               element={
                 <ProtectedRoute>
                   <Layout />
                 </ProtectedRoute>
               }
             >
-              <Route index element={<DashboardPage />} />
-              <Route path="seniors" element={<SeniorsPage />} />
-              <Route path="shifts" element={<ShiftsPage />} />
-              <Route path="requests" element={<RequestsPage />} />
-              <Route path="logs" element={<LogsPage />} />
-              <Route path="reports" element={<ReportsPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/seniors" element={<SeniorsPage />} />
+              <Route path="/shifts" element={<ShiftsPage />} />
+              <Route path="/requests" element={<RequestsPage />} />
+              <Route path="/logs" element={<LogsPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
               <Route
-                path="users"
+                path="/users"
                 element={
                   <ProtectedRoute roles={['admin']}>
                     <UsersPage />
