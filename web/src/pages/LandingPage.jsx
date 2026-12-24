@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Check,
@@ -14,6 +15,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import ThemeToggle from '../components/ThemeToggle';
 import api from '../api/client';
 import VideoShowcase from '../components/VideoShowcase';
 import { APP_CONFIG } from '../config/appLinks';
@@ -86,15 +88,42 @@ export default function LandingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [apkModalOpen, setApkModalOpen] = useState(false);
   const [remoteApkUrl, setRemoteApkUrl] = useState(APP_CONFIG.apkUrl);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 48);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollPct(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const els = document.querySelectorAll('.sq-reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('in-view'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -126,6 +155,7 @@ export default function LandingPage() {
 
   return (
     <div className="sq-root">
+      <div className="sq-scroll-bar" style={{ width: `${scrollPct}%` }} />
       {/* Top Navbar */}
       <header className={`sq-nav ${scrolled ? 'scrolled' : ''}`}>
         <a href="#top" className="sq-brand">
@@ -154,6 +184,7 @@ export default function LandingPage() {
         </nav>
 
         <div className="sq-nav-actions">
+          <ThemeToggle variant="landing" />
           {user ? (
             <Link
               to="/dashboard"
@@ -225,6 +256,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div style={{ display: 'grid', gap: 12 }}>
+            <ThemeToggle variant="landing" showLabel />
             <Link
               to={user ? '/dashboard' : '/login'}
               className="sq-btn sq-btn-light"
@@ -256,7 +288,7 @@ export default function LandingPage() {
         <div className="sq-hero-scrim" />
 
         <div className="sq-container sq-hero-inner">
-          <div>
+          <div className="sq-hero-stagger">
             <div className="sq-eyebrow">An Tâm Senior Care · Web & Android</div>
             <h1 className="sq-hero-title">
               Chăm sóc tận tâm,
@@ -296,10 +328,14 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
+        <a href="#gioi-thieu" className="sq-scroll-cue" aria-label="Cuộn xuống">
+          <span>Khám phá</span>
+          <ArrowDown size={14} />
+        </a>
       </section>
 
       {/* Editorial Manifesto */}
-      <section id="gioi-thieu" className="sq-section">
+      <section id="gioi-thieu" className="sq-section sq-reveal">
         <div className="sq-container">
           <div className="sq-manifesto-grid">
             <div>
@@ -350,7 +386,7 @@ export default function LandingPage() {
       </section>
 
       {/* Interactive Feature Showcase */}
-      <section id="tinh-nang" className="sq-section sq-section-stone">
+      <section id="tinh-nang" className="sq-section sq-section-stone sq-reveal">
         <div className="sq-container">
           <div className="sq-showcase-header">
             <div>
@@ -382,7 +418,7 @@ export default function LandingPage() {
             ))}
           </div>
 
-          <div className="sq-feature-panel">
+          <div className="sq-feature-panel sq-panel-animate" key={currentFeature.id}>
             <div className="sq-feature-media">
               <img src={currentFeature.image} alt={currentFeature.tabTitle} />
               <div className="sq-media-overlay-card">
@@ -434,7 +470,7 @@ export default function LandingPage() {
       </section>
 
       {/* Dark Cinematic Video Reel Showcase */}
-      <section id="video" className="sq-section sq-section-dark">
+      <section id="video" className="sq-section sq-section-dark sq-reveal">
         <div className="sq-container">
           <div className="sq-video-head">
             <div>
@@ -456,7 +492,7 @@ export default function LandingPage() {
       </section>
 
       {/* Dedicated Android APK Download Hub */}
-      <section id="tai-app" className="sq-section">
+      <section id="tai-app" className="sq-section sq-reveal">
         <div className="sq-container">
           <div className="sq-apk-grid">
             <div className="sq-apk-visual">
@@ -564,7 +600,7 @@ export default function LandingPage() {
       </section>
 
       {/* Editorial Gallery & Stories */}
-      <section className="sq-section sq-section-stone">
+      <section className="sq-section sq-section-stone sq-reveal">
         <div className="sq-container">
           <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
             Không gian kết nối
@@ -606,7 +642,7 @@ export default function LandingPage() {
       </section>
 
       {/* Roles Quick Entry */}
-      <section id="vai-tro" className="sq-section">
+      <section id="vai-tro" className="sq-section sq-reveal">
         <div className="sq-container">
           <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
             Dành cho 3 vai trò

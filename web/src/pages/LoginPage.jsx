@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, HeartPulse, CalendarCheck2, NotebookPen, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import ThemeToggle from '../components/ThemeToggle';
 import { getErrorMessage } from '../api/client';
 
 export default function LoginPage() {
@@ -53,7 +54,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-layout" style={{ background: '#faf9f6' }}>
+    <div className="login-layout" style={{ background: 'var(--bg)' }}>
       <div
         className="login-hero"
         style={{
@@ -155,9 +156,12 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <div className="login-form-pane">
-        <div className="login-card" style={{ borderRadius: 0, borderColor: 'rgba(13,13,13,0.14)', padding: 36 }}>
-          <h2 style={{ margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontSize: 30, fontWeight: 400, color: '#0d0d0d' }}>
+      <div className="login-form-pane" style={{ position: 'relative' }}>
+        <div style={{ position: 'absolute', top: 20, right: 24 }}>
+          <ThemeToggle />
+        </div>
+        <div className="login-card anim-pop" style={{ borderRadius: 0, borderColor: 'var(--border)', padding: 36 }}>
+          <h2 style={{ margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontSize: 30, fontWeight: 400, color: 'var(--text)' }}>
             {mode === 'login' ? 'Đăng nhập hệ thống' : 'Tạo tài khoản mới'}
           </h2>
           <p className="muted" style={{ margin: '8px 0 22px', fontSize: 13 }}>
@@ -258,7 +262,7 @@ export default function LoginPage() {
             <button
               type="button"
               className="btn btn-sm"
-              style={{ color: '#0d0d0d', textDecoration: 'underline' }}
+              style={{ color: 'var(--text)', textDecoration: 'underline' }}
               onClick={() => {
                 setMode(mode === 'login' ? 'register' : 'login');
                 setError('');

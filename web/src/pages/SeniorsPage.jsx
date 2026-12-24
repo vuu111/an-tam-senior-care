@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   Plus,
@@ -42,6 +42,7 @@ const emptyForm = {
 export default function SeniorsPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [seniors, setSeniors] = useState([]);
   const [caregivers, setCaregivers] = useState([]);
   const [families, setFamilies] = useState([]);
@@ -75,6 +76,22 @@ export default function SeniorsPage() {
   useEffect(() => {
     loadData();
   }, [statusFilter]);
+
+  useEffect(() => {
+    if (searchParams.get('add') === '1' && (user?.role === 'admin' || user?.role === 'family')) {
+      setEditingId(null);
+      setForm({
+        ...emptyForm,
+        emergencyContact:
+          user?.role === 'family'
+            ? { name: user.fullName || '', phone: user.phone || '', relation: 'Con / Người thân' }
+            : emptyForm.emergencyContact,
+      });
+      setModalOpen(true);
+      searchParams.delete('add');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, user?.role]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -172,7 +189,7 @@ export default function SeniorsPage() {
             Quản lý thông tin sức khỏe, thuốc men, người phụ trách và liên hệ khẩn cấp.
           </p>
         </div>
-        {user?.role === 'admin' && (
+        {(user?.role === 'admin' || user?.role === 'family') && (
           <button className="btn btn-primary" onClick={openCreate}>
             <Plus size={16} /> Thêm người cao tuổi
           </button>
@@ -204,7 +221,14 @@ export default function SeniorsPage() {
       {loading ? (
         <div className="empty-state">Đang tải hồ sơ...</div>
       ) : filtered.length === 0 ? (
-        <div className="card empty-state">Không tìm thấy hồ sơ người cao tuổi nào.</div>
+        <div className="card empty-state" style={{ display: 'grid', gap: 12, justifyItems: 'center' }}>
+          <div>Chưa có hồ sơ người cao tuổi nào được liên kết với tài khoản của bạn.</div>
+          {(user?.role === 'admin' || user?.role === 'family') && (
+            <button className="btn btn-primary" onClick={openCreate}>
+              <Plus size={16} /> Thêm người thân đầu tiên
+            </button>
+          )}
+        </div>
       ) : (
         <div className="grid-3">
           {filtered.map((s) => {
@@ -264,14 +288,16 @@ export default function SeniorsPage() {
                       <BarChart3 size={14} /> Báo cáo
                     </Link>
                   </div>
-                  {user?.role === 'admin' && (
+                  {(user?.role === 'admin' || user?.role === 'family') && (
                     <div className="row-gap">
                       <button className="btn btn-icon btn-secondary btn-sm" onClick={() => openEdit(s)}>
                         <Edit3 size={14} />
                       </button>
-                      <button className="btn btn-icon btn-danger btn-sm" onClick={() => handleDelete(s._id)}>
-                        <Trash2 size={14} />
-                      </button>
+                      {user?.role === 'admin' && (
+                        <button className="btn btn-icon btn-danger btn-sm" onClick={() => handleDelete(s._id)}>
+                          <Trash2 size={14} />
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -457,19 +483,21 @@ export default function SeniorsPage() {
                 ))}
               </select>
             </div>
-            <div className="form-group">
-              <label className="form-label">Tài khoản gia đình liên kết</label>
-              <select
-                className="select"
-                value={form.familyIds[0] || ''}
-                onChange={(e) => setForm({ ...form, familyIds: e.target.value ? [e.target.value] : [] })}
-              >
-                <option value="">-- Chọn gia đình --</option>
-                {families.map((f) => (
-                  <option key={f._id} value={f._id}>{f.fullName} ({f.email})</option>
-                ))}
-              </select>
-            </div>
+            {user?.role === 'admin' && (
+              <div className="form-group">
+                <label className="form-label">Tài khoản gia đình liên kết</label>
+                <select
+                  className="select"
+                  value={form.familyIds[0] || ''}
+                  onChange={(e) => setForm({ ...form, familyIds: e.target.value ? [e.target.value] : [] })}
+                >
+                  <option value="">-- Chọn gia đình --</option>
+                  {families.map((f) => (
+                    <option key={f._id} value={f._id}>{f.fullName} ({f.email})</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="form-group">
               <label className="form-label">Bệnh nền (ngăn cách dấu phẩy)</label>
               <input

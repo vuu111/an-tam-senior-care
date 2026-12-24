@@ -1104,3 +1104,211 @@ html {
     align-items: flex-start;
   }
 }
+
+/* ============================
+   DARK MODE & MOTION (LANDING)
+   ============================ */
+[data-theme='dark'] .sq-root {
+  --sq-bg: #0b0e0e;
+  --sq-stone: #121717;
+  --sq-ink: #f1f5f3;
+  --sq-ink-soft: #c5d0cd;
+  --sq-muted: #8e9d99;
+  --sq-line: rgba(241, 245, 243, 0.14);
+  --sq-line-light: rgba(241, 245, 243, 0.18);
+  background: var(--sq-bg);
+  color: var(--sq-ink);
+}
+
+[data-theme='dark'] .sq-nav.scrolled {
+  background: rgba(11, 14, 14, 0.92);
+  color: #f1f5f3;
+  border-bottom-color: rgba(241, 245, 243, 0.12);
+}
+
+[data-theme='dark'] .sq-section-dark {
+  background: #060808;
+}
+
+[data-theme='dark'] .sq-btn-dark {
+  background: #f1f5f3;
+  color: #0b0e0e;
+}
+
+[data-theme='dark'] .sq-btn-dark:hover {
+  background: #d8e2df;
+}
+
+[data-theme='dark'] .sq-btn-outline-dark {
+  color: #f1f5f3;
+  border-color: rgba(241, 245, 243, 0.55);
+}
+
+[data-theme='dark'] .sq-btn-outline-dark:hover {
+  background: #f1f5f3;
+  color: #0b0e0e;
+}
+
+[data-theme='dark'] .sq-tab.active {
+  background: #f1f5f3;
+  color: #0b0e0e;
+}
+
+[data-theme='dark'] .sq-qr-box {
+  background: #161c1b;
+  border-color: var(--sq-line);
+}
+
+[data-theme='dark'] .sq-modal {
+  background: #121717;
+  color: #f1f5f3;
+}
+
+/* Landing Theme Toggle */
+.sq-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.sq-theme-btn:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  background: rgba(128, 128, 128, 0.16);
+}
+
+.sq-theme-icon {
+  display: inline-flex;
+  animation: sqIconSpin 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sqIconSpin {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* Scroll Progress Hairline */
+.sq-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  z-index: 120;
+  background: linear-gradient(90deg, #0f766e, #2dd4bf, #f4e9d8);
+  transition: width 0.08s linear;
+}
+
+/* Hero Staggered Entrance */
+.sq-hero-stagger > * {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: sqFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.sq-hero-stagger > *:nth-child(1) { animation-delay: 0.08s; }
+.sq-hero-stagger > *:nth-child(2) { animation-delay: 0.2s; }
+.sq-hero-stagger > *:nth-child(3) { animation-delay: 0.34s; }
+.sq-hero-stagger > *:nth-child(4) { animation-delay: 0.48s; }
+
+.sq-hero-meta {
+  opacity: 0;
+  transform: translateY(24px);
+  animation: sqFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+}
+
+@keyframes sqFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll Indicator */
+.sq-scroll-cue {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  animation: sqBounce 2.2s ease-in-out infinite;
+}
+
+@keyframes sqBounce {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 6px); }
+}
+
+/* Scroll Reveal Sections */
+.sq-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Feature Tab Switch Fade */
+.sq-panel-animate {
+  animation: sqPanelFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sqPanelFade {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Floating APK Badge & Role Hover */
+.sq-apk-float-badge {
+  animation: sqFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes sqFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.sq-role-card {
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.sq-role-card:hover {
+  background: rgba(15, 118, 110, 0.06);
+  transform: translateY(-4px);
+}
+
+[data-theme='dark'] .sq-role-card:hover {
+  background: rgba(45, 212, 191, 0.07);
+}

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import ThemeToggle from './ThemeToggle';
 import { ROLE_LABELS, initials, formatDateVN, todayISO } from '../utils/constants';
 
 export default function Layout() {
@@ -105,15 +106,16 @@ export default function Layout() {
               <Menu size={18} />
             </button>
             <span className="muted" style={{ fontSize: 13 }}>
-              Hôm nay: <strong style={{ color: '#1e293b' }}>{formatDateVN(todayISO())}</strong>
+              Hôm nay: <strong style={{ color: 'var(--text)' }}>{formatDateVN(todayISO())}</strong>
             </span>
           </div>
           <div className="row-gap">
+            <ThemeToggle />
             <span className="badge badge-teal">{ROLE_LABELS[user?.role]}</span>
           </div>
         </header>
 
-        <main className="page-content">
+        <main className="page-content page-enter">
           <Outlet />
         </main>
       </div>

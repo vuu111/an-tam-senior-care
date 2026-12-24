@@ -70,7 +70,7 @@ exports.getSeniorById = asyncHandler(async (req, res) => {
   });
 });
 
-// POST /api/seniors (admin only)
+// POST /api/seniors (admin or family)
 exports.createSenior = asyncHandler(async (req, res) => {
   const payload = { ...req.body };
   if (typeof payload.medicalConditions === 'string') {
@@ -86,6 +86,18 @@ exports.createSenior = asyncHandler(async (req, res) => {
       .filter(Boolean);
   }
 
+  // Family accounts automatically link newly created senior profiles to themselves
+  if (req.user.role === 'family') {
+    payload.familyIds = [req.user._id];
+    if (!payload.emergencyContact?.name) {
+      payload.emergencyContact = {
+        name: req.user.fullName || '',
+        phone: req.user.phone || '',
+        relation: payload.emergencyContact?.relation || 'Người thân',
+      };
+    }
+  }
+
   const senior = await Senior.create(payload);
   const populated = await populateSenior(Senior.findById(senior._id));
   res.status(201).json({
@@ -95,7 +107,7 @@ exports.createSenior = asyncHandler(async (req, res) => {
   });
 });
 
-// PUT /api/seniors/:id (admin, or caregiver updating status/notes)
+// PUT /api/seniors/:id (admin, caregiver updating status/notes, or family updating own linked senior)
 exports.updateSenior = asyncHandler(async (req, res) => {
   const senior = await Senior.findById(req.params.id);
   if (!senior) {
@@ -118,6 +130,13 @@ exports.updateSenior = asyncHandler(async (req, res) => {
     });
   }
 
+  if (req.user.role === 'family') {
+    const allowed = await canAccessSenior(req.user, senior._id);
+    if (!allowed) {
+      return res.status(403).json({ success: false, message: 'Bạn không có quyền cập nhật hồ sơ này' });
+    }
+  }
+
   const fields = [
     'fullName',
     'birthDate',
@@ -132,9 +151,11 @@ exports.updateSenior = asyncHandler(async (req, res) => {
     'notes',
     'status',
     'primaryCaregiverId',
-    'familyIds',
     'avatarColor',
   ];
+  if (req.user.role === 'admin') {
+    fields.push('familyIds');
+  }
 
   fields.forEach((field) => {
     if (req.body[field] !== undefined) {

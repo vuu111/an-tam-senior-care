@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { ThemeProvider } from './context/ThemeContext';
 import Layout from './components/Layout';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
@@ -22,42 +23,44 @@ function ProtectedRoute({ children, roles }) {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* Public Squarespace-inspired editorial homepage */}
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/welcome" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public Squarespace-inspired editorial homepage */}
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/welcome" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
 
-            {/* Authenticated management & family portal */}
-            <Route
-              element={
-                <ProtectedRoute>
-                  <Layout />
-                </ProtectedRoute>
-              }
-            >
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/seniors" element={<SeniorsPage />} />
-              <Route path="/shifts" element={<ShiftsPage />} />
-              <Route path="/requests" element={<RequestsPage />} />
-              <Route path="/logs" element={<LogsPage />} />
-              <Route path="/reports" element={<ReportsPage />} />
+              {/* Authenticated management & family portal */}
               <Route
-                path="/users"
                 element={
-                  <ProtectedRoute roles={['admin']}>
-                    <UsersPage />
+                  <ProtectedRoute>
+                    <Layout />
                   </ProtectedRoute>
                 }
-              />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </ToastProvider>
-    </AuthProvider>
+              >
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/seniors" element={<SeniorsPage />} />
+                <Route path="/shifts" element={<ShiftsPage />} />
+                <Route path="/requests" element={<RequestsPage />} />
+                <Route path="/logs" element={<LogsPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route
+                  path="/users"
+                  element={
+                    <ProtectedRoute roles={['admin']}>
+                      <UsersPage />
+                    </ProtectedRoute>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </ToastProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

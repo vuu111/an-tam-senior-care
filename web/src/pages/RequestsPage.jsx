@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Plus, MessageSquareReply, Trash2, Calendar } from 'lucide-react';
 import api, { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -226,18 +227,40 @@ export default function RequestsPage() {
           footer={
             <>
               <button className="btn btn-secondary" onClick={() => setCreateOpen(false)}>Hủy</button>
-              <button className="btn btn-primary" form="req-form" type="submit">Gửi yêu cầu</button>
+              <button className="btn btn-primary" form="req-form" type="submit" disabled={seniors.length === 0}>Gửi yêu cầu</button>
             </>
           }
         >
           <form id="req-form" onSubmit={handleCreate} className="form-grid">
             <div className="form-group full">
-              <label className="form-label">Người cao tuổi *</label>
-              <select className="select" required value={form.seniorId} onChange={(e) => setForm({ ...form, seniorId: e.target.value })}>
-                {seniors.map((s) => (
-                  <option key={s._id} value={s._id}>{s.fullName}</option>
-                ))}
-              </select>
+              <div className="row-between">
+                <label className="form-label">Người cao tuổi *</label>
+                <Link
+                  to="/seniors?add=1"
+                  style={{ fontSize: 12, color: 'var(--primary)', fontWeight: 600 }}
+                  onClick={() => setCreateOpen(false)}
+                >
+                  + Thêm hồ sơ mới
+                </Link>
+              </div>
+              {seniors.length === 0 ? (
+                <div className="alert alert-error" style={{ marginBottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                  <span>Chưa có hồ sơ người cao tuổi liên kết với tài khoản này.</span>
+                  <Link
+                    to="/seniors?add=1"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setCreateOpen(false)}
+                  >
+                    <Plus size={14} /> Thêm người cao tuổi ngay
+                  </Link>
+                </div>
+              ) : (
+                <select className="select" required value={form.seniorId} onChange={(e) => setForm({ ...form, seniorId: e.target.value })}>
+                  {seniors.map((s) => (
+                    <option key={s._id} value={s._id}>{s.fullName}</option>
+                  ))}
+                </select>
+              )}
             </div>
             <div className="form-group full">
               <label className="form-label">Tiêu đề yêu cầu *</label>
