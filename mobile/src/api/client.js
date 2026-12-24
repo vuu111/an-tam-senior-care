@@ -5,11 +5,9 @@ import { Platform } from 'react-native';
 const STORAGE_URL_KEY = 'sc_api_base_url';
 const TOKEN_KEY = 'sc_token';
 
-export const DEFAULT_API_URL =
-  process.env.EXPO_PUBLIC_API_URL ||
-  (Platform.OS === 'android'
-    ? 'http://10.0.2.2:5000/api'
-    : 'http://localhost:5000/api');
+export const PROD_API_URL = 'https://an-tam-senior-care.onrender.com/api';
+
+export const DEFAULT_API_URL = process.env.EXPO_PUBLIC_API_URL || PROD_API_URL;
 
 let cachedBaseUrl = DEFAULT_API_URL;
 

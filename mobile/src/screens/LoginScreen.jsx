@@ -132,10 +132,10 @@ export default function LoginScreen() {
                 value={apiUrl}
                 onChangeText={setApiUrl}
                 autoCapitalize="none"
-                placeholder="http://10.0.2.2:5000/api"
+                placeholder="https://an-tam-senior-care.onrender.com/api"
               />
               <Text style={styles.hint}>
-                Máy ảo Android: http://10.0.2.2:5000/api · Điện thoại thật: http://IP_MÁY_TÍNH:5000/api
+                Mặc định (Online Render + Atlas): https://an-tam-senior-care.onrender.com/api · Local máy ảo: http://10.0.2.2:5000/api
               </Text>
             </View>
           )}

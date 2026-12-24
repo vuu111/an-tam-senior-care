@@ -14,7 +14,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://an-tam-senior-care-api.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://an-tam-senior-care.onrender.com/api"
       }
     },
     "production": {
@@ -23,7 +23,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://an-tam-senior-care-api.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://an-tam-senior-care.onrender.com/api"
       }
     }
   },

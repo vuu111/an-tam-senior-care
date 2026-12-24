@@ -98,8 +98,6 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
-    // Only fetch remote APK metadata when backend API URL is explicitly configured
-    if (!import.meta.env.VITE_API_URL) return;
     api
       .get('/app/info')
       .then((res) => {
@@ -109,7 +107,7 @@ export default function LandingPage() {
   }, []);
 
   const resolvedApkUrl = remoteApkUrl || '';
-  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://an-tam-senior-care.vercel.app';
+  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : APP_CONFIG.webUrl;
   const qrValue = resolvedApkUrl
     ? resolvedApkUrl.startsWith('http')
       ? resolvedApkUrl
