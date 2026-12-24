@@ -84,6 +84,50 @@ const FEATURES = [
   },
 ];
 
+function CountUp({ end, suffix = '', pad = 0 }) {
+  const [val, setVal] = useState(0);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    const el = document.getElementById(`cnt-${end}-${suffix}`);
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setStarted(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [end, suffix]);
+
+  useEffect(() => {
+    if (!started) return;
+    const duration = 1100;
+    const start = performance.now();
+    let raf;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setVal(Math.round(end * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [started, end]);
+
+  const formatted = pad > 0 ? String(val).padStart(pad, '0') : String(val);
+  return (
+    <span id={`cnt-${end}-${suffix}`}>
+      {formatted}
+      {suffix}
+    </span>
+  );
+}
+
 export default function LandingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -95,18 +139,30 @@ export default function LandingPage() {
   const [remoteApkUrl, setRemoteApkUrl] = useState(APP_CONFIG.apkUrl);
 
   useEffect(() => {
+    let rafId = null;
     const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 48);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollPct(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setScrolled(y > 48);
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        setScrollPct(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
+        // Subtle parallax shift for hero backdrop
+        const py = Math.min(y * 0.24, 140);
+        document.documentElement.style.setProperty('--hero-py', `${py.toFixed(1)}px`);
+        rafId = null;
+      });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    onScroll();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
-    const els = document.querySelectorAll('.sq-reveal');
+    const els = document.querySelectorAll('.sq-reveal, [data-anim]');
     if (!('IntersectionObserver' in window)) {
       els.forEach((el) => el.classList.add('in-view'));
       return;
@@ -116,15 +172,17 @@ export default function LandingPage() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('in-view');
-            io.unobserve(entry.target);
+          } else if (entry.boundingClientRect.top > window.innerHeight * 0.98) {
+            // Reset only when scrolled completely back above so scrolling down replays smoothly
+            entry.target.classList.remove('in-view');
           }
         });
       },
-      { threshold: 0.14 }
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [activeTab]);
 
   useEffect(() => {
     api
@@ -280,11 +338,13 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section id="top" className="sq-hero">
-        <img
-          src="/images/hero-care.jpg"
-          alt="Điều dưỡng chăm sóc người cao tuổi trong không gian ngập nắng"
-          className="sq-hero-bg"
-        />
+        <div className="sq-hero-parallax">
+          <img
+            src="/images/hero-care.jpg"
+            alt="Điều dưỡng chăm sóc người cao tuổi trong không gian ngập nắng"
+            className="sq-hero-bg"
+          />
+        </div>
         <div className="sq-hero-scrim" />
 
         <div className="sq-container sq-hero-inner">
@@ -338,7 +398,7 @@ export default function LandingPage() {
       <section id="gioi-thieu" className="sq-section sq-reveal">
         <div className="sq-container">
           <div className="sq-manifesto-grid">
-            <div>
+            <div data-anim="left">
               <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
                 Triết lý thiết kế
               </div>
@@ -346,7 +406,7 @@ export default function LandingPage() {
                 Mọi sự <em>an tâm</em> đều bắt đầu từ tính minh bạch.
               </h2>
             </div>
-            <div>
+            <div data-anim="right" style={{ '--d': '140ms' }}>
               <p className="sq-lead">
                 Chăm sóc người thân lớn tuổi không nên bị phân mảnh trong những cuốn sổ tay rời rạc
                 hay các tin nhắn trôi mất mỗi ngày. <strong>An Tâm Senior Care</strong> gom trọn
@@ -365,19 +425,19 @@ export default function LandingPage() {
           </div>
 
           <div className="sq-stats-strip">
-            <div>
-              <div className="sq-stat-num">05</div>
+            <div data-anim="up" style={{ '--d': '0ms' }}>
+              <div className="sq-stat-num"><CountUp end={5} pad={2} /></div>
               <div className="sq-stat-label">Phân hệ quản trị đồng bộ</div>
             </div>
-            <div>
-              <div className="sq-stat-num">14+</div>
+            <div data-anim="up" style={{ '--d': '110ms' }}>
+              <div className="sq-stat-num"><CountUp end={14} suffix="+" /></div>
               <div className="sq-stat-label">Ngày dữ liệu mẫu thực tế</div>
             </div>
-            <div>
-              <div className="sq-stat-num">100%</div>
+            <div data-anim="up" style={{ '--d': '220ms' }}>
+              <div className="sq-stat-num"><CountUp end={100} suffix="%" /></div>
               <div className="sq-stat-label">Phân quyền JWT theo vai trò</div>
             </div>
-            <div>
+            <div data-anim="up" style={{ '--d': '330ms' }}>
               <div className="sq-stat-num">Web + App</div>
               <div className="sq-stat-label">Cùng một RESTful API</div>
             </div>
@@ -388,7 +448,7 @@ export default function LandingPage() {
       {/* Interactive Feature Showcase */}
       <section id="tinh-nang" className="sq-section sq-section-stone sq-reveal">
         <div className="sq-container">
-          <div className="sq-showcase-header">
+          <div className="sq-showcase-header" data-anim="up">
             <div>
               <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
                 Tính năng cốt lõi
@@ -402,7 +462,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="sq-tab-list" role="tablist">
+          <div className="sq-tab-list" role="tablist" data-anim="up" style={{ '--d': '100ms' }}>
             {FEATURES.map((f, idx) => (
               <button
                 key={f.id}
@@ -419,7 +479,7 @@ export default function LandingPage() {
           </div>
 
           <div className="sq-feature-panel sq-panel-animate" key={currentFeature.id}>
-            <div className="sq-feature-media">
+            <div className="sq-feature-media" data-anim="clip">
               <img src={currentFeature.image} alt={currentFeature.tabTitle} />
               <div className="sq-media-overlay-card">
                 <div>
@@ -447,7 +507,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="sq-feature-copy">
+            <div className="sq-feature-copy" data-anim="right" style={{ '--d': '150ms' }}>
               <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
                 {currentFeature.num} / {currentFeature.tabTitle}
               </div>
@@ -472,7 +532,7 @@ export default function LandingPage() {
       {/* Dark Cinematic Video Reel Showcase */}
       <section id="video" className="sq-section sq-section-dark sq-reveal">
         <div className="sq-container">
-          <div className="sq-video-head">
+          <div className="sq-video-head" data-anim="up">
             <div>
               <div className="sq-eyebrow" style={{ color: '#5eead4' }}>
                 Phim giới thiệu
@@ -487,7 +547,9 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <VideoShowcase />
+          <div data-anim="scale" style={{ '--d': '160ms' }}>
+            <VideoShowcase />
+          </div>
         </div>
       </section>
 
@@ -495,7 +557,7 @@ export default function LandingPage() {
       <section id="tai-app" className="sq-section sq-reveal">
         <div className="sq-container">
           <div className="sq-apk-grid">
-            <div className="sq-apk-visual">
+            <div className="sq-apk-visual" data-anim="clip">
               <img
                 src="/images/mobile-showcase.jpg"
                 alt="Ứng dụng di động An Tâm Senior Care trên Android"
@@ -506,7 +568,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div>
+            <div data-anim="right" style={{ '--d': '140ms' }}>
               <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
                 Ứng dụng di động
               </div>
@@ -610,7 +672,7 @@ export default function LandingPage() {
           </h2>
 
           <div className="sq-gallery-grid">
-            <div className="sq-story-card sq-story-wide">
+            <div className="sq-story-card sq-story-wide" data-anim="left">
               <img src="/images/family-connect.jpg" alt="Gia đình trò chuyện video cùng người cao tuổi" />
               <div className="sq-story-overlay">
                 <span style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.8, marginBottom: 6 }}>
@@ -624,7 +686,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="sq-story-card sq-story-tall">
+            <div className="sq-story-card sq-story-tall" data-anim="right" style={{ '--d': '160ms' }}>
               <img src="/images/vitals-journal.jpg" alt="Kiểm tra huyết áp và ghi nhật ký sinh hiệu" />
               <div className="sq-story-overlay">
                 <span style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.8, marginBottom: 6 }}>
@@ -652,7 +714,7 @@ export default function LandingPage() {
           </h2>
 
           <div className="sq-roles-grid">
-            <div className="sq-role-card">
+            <div className="sq-role-card" data-anim="up" style={{ '--d': '0ms' }}>
               <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--sq-muted)' }}>
                 01 / Quản trị viên
               </span>
@@ -670,7 +732,7 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <div className="sq-role-card">
+            <div className="sq-role-card" data-anim="up" style={{ '--d': '140ms' }}>
               <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--sq-muted)' }}>
                 02 / Nhân sự trực ca
               </span>
@@ -688,7 +750,7 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <div className="sq-role-card">
+            <div className="sq-role-card" data-anim="up" style={{ '--d': '280ms' }}>
               <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--sq-muted)' }}>
                 03 / Người thân
               </span>
