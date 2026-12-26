@@ -231,6 +231,25 @@ export default function LandingPage() {
   const [apkModalOpen, setApkModalOpen] = useState(false);
   const [remoteApkUrl, setRemoteApkUrl] = useState(APP_CONFIG.apkUrl);
   const [copied, setCopied] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [pwaInstalled, setPwaInstalled] = useState(false);
+
+  useEffect(() => {
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    const onAppInstalled = () => {
+      setPwaInstalled(true);
+      setDeferredPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
 
   useEffect(() => {
     let rafId = null;
@@ -274,6 +293,9 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
+    if (!import.meta.env.VITE_API_URL && typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+      return;
+    }
     api
       .get('/app/info')
       .then((res) => {
@@ -282,22 +304,27 @@ export default function LandingPage() {
       .catch(() => {});
   }, []);
 
-  const resolvedApkUrl = remoteApkUrl || '';
+  const resolvedApkUrl = remoteApkUrl || APP_CONFIG.apkUrl;
   const currentOrigin = typeof window !== 'undefined' ? window.location.origin : APP_CONFIG.webUrl;
-  const qrValue = resolvedApkUrl
-    ? resolvedApkUrl.startsWith('http')
-      ? resolvedApkUrl
-      : `${currentOrigin}${resolvedApkUrl}`
-    : `${currentOrigin}/welcome#tai-app`;
+  const qrValue = resolvedApkUrl || `${currentOrigin}/login`;
 
   const currentFeature = FEATURES[activeTab];
 
-  const handleDownloadClick = () => {
-    if (resolvedApkUrl) {
-      window.open(resolvedApkUrl, '_blank', 'noopener,noreferrer');
+  const handleInstallPwa = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setPwaInstalled(true);
+      }
+      setDeferredPrompt(null);
     } else {
       setApkModalOpen(true);
     }
+  };
+
+  const handleDownloadClick = () => {
+    window.open(resolvedApkUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleCopyApiUrl = async () => {
@@ -740,13 +767,25 @@ export default function LandingPage() {
               </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-                <button type="button" className="sq-btn sq-btn-dark" onClick={handleDownloadClick}>
-                  <Download size={16} />
-                  {resolvedApkUrl ? 'Tải file APK trực tiếp' : 'Tải APK & Hướng dẫn'}
+                <button type="button" className="sq-btn sq-btn-dark" onClick={handleInstallPwa}>
+                  <Smartphone size={16} />
+                  {pwaInstalled
+                    ? 'Đã cài trên điện thoại'
+                    : deferredPrompt
+                    ? 'Cài app ngay (1 chạm)'
+                    : 'Cài app trên điện thoại (Android / iOS)'}
                 </button>
+                <a
+                  href={resolvedApkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sq-btn sq-btn-outline-dark"
+                >
+                  <Download size={16} /> Tải file APK Android
+                </a>
                 <button type="button" className="sq-btn sq-btn-outline-dark" onClick={handleCopyApiUrl}>
                   {copied ? <Check size={15} /> : <Copy size={15} />}
-                  {copied ? 'Đã copy API URL' : 'Copy link API'}
+                  {copied ? 'Đã copy API' : 'Copy API'}
                 </button>
               </div>
 
@@ -756,12 +795,20 @@ export default function LandingPage() {
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
-                    {resolvedApkUrl ? 'Quét mã QR để tải file APK' : 'Quét mã QR để mở trên điện thoại'}
+                    Quét mã QR để tải file APK trên Android
                   </div>
                   <div style={{ fontSize: 13, color: 'var(--sq-muted)', lineHeight: 1.55 }}>
-                    {resolvedApkUrl
-                      ? 'Hướng camera điện thoại Android vào mã QR để tải trực tiếp file cài đặt.'
-                      : 'Cấu hình sẵn mobile/eas.json & build-apk.ps1 để xuất file .apk miễn phí trên Expo Cloud.'}
+                    Mở camera Android quét mã QR để tải trực tiếp <code>an-tam-senior-care.apk</code>{' '}
+                    từ{' '}
+                    <a
+                      href={APP_CONFIG.releasesUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: 'var(--sq-teal)', fontWeight: 600, textDecoration: 'underline' }}
+                    >
+                      GitHub Releases
+                    </a>
+                    . Bạn cũng có thể bấm <strong>Cài app trên điện thoại</strong> để dùng toàn màn hình ngay trên cả Android lẫn iPhone.
                   </div>
                 </div>
               </div>
@@ -769,15 +816,19 @@ export default function LandingPage() {
               <div className="sq-install-steps">
                 <div className="sq-install-step">
                   <span className="sq-step-idx">1</span>
-                  <span>Tải file <strong>an-tam-senior-care.apk</strong> (hoặc mở qua ứng dụng Expo Go).</span>
+                  <span>
+                    <strong>Cách nhanh nhất (Android & iOS):</strong> Mở trang này bằng Chrome/Safari trên điện thoại → chọn <em>“Cài app / Thêm vào Màn hình chính”</em> để dùng như app thật ngay lập tức.
+                  </span>
                 </div>
                 <div className="sq-install-step">
                   <span className="sq-step-idx">2</span>
-                  <span>Cho phép <em>“Cài đặt ứng dụng từ nguồn này”</em> khi Android hỏi xác nhận.</span>
+                  <span>
+                    <strong>Cài file APK Android:</strong> Bấm <strong>Tải file APK Android</strong> (hoặc quét mã QR) → mở file tải về → cho phép <em>“Cài đặt ứng dụng không rõ nguồn gốc”</em>.
+                  </span>
                 </div>
                 <div className="sq-install-step">
                   <span className="sq-step-idx">3</span>
-                  <span>Đăng nhập — ứng dụng tự động đồng bộ trực tiếp với Website & Atlas.</span>
+                  <span>Đăng nhập — ứng dụng tự động đồng bộ trực tiếp với Website & MongoDB Atlas.</span>
                 </div>
               </div>
             </div>
@@ -1022,9 +1073,9 @@ export default function LandingPage() {
             className="sq-icon-circle"
             onClick={() => setLightboxPhoto(null)}
             aria-label="Đóng ảnh"
-            style={{ position: 'absolute', top: 24, right: 24 }}
+            style={{ position: 'absolute', top: 24, right: 24, background: 'rgba(0,0,0,0.65)', color: '#fff', borderColor: 'rgba(255,255,255,0.6)' }}
           >
-            <X size={20} />
+            <X size={20} color="#fff" />
           </button>
           <img src={lightboxPhoto.src} alt={lightboxPhoto.title} onClick={(e) => e.stopPropagation()} />
           <div style={{ textAlign: 'center', marginTop: 18 }}>
@@ -1036,17 +1087,17 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* APK Guide Modal */}
+      {/* Mobile Install Guide Modal (iOS Safari / Manual APK fallback) */}
       {apkModalOpen && (
         <div className="sq-modal-backdrop" onClick={() => setApkModalOpen(false)}>
           <div className="sq-modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
               <div>
                 <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)', marginBottom: 8 }}>
-                  Xuất file Android APK
+                  Cài đặt trên điện thoại
                 </div>
                 <h3 style={{ fontFamily: 'var(--sq-serif)', fontSize: 30, fontWeight: 400, margin: 0 }}>
-                  Tạo link tải APK miễn phí
+                  Dùng An Tâm ngay trên Mobile
                 </h3>
               </div>
               <button
@@ -1059,37 +1110,47 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <p style={{ fontSize: 14, color: 'var(--sq-ink-soft)', marginTop: 14, lineHeight: 1.65 }}>
-              Cấu hình <code>mobile/eas.json</code> đã trỏ sẵn tới API online{' '}
-              <code>https://an-tam-senior-care.onrender.com/api</code>. Chạy 1 lệnh sau trên
-              PowerShell để Expo cloud xuất file <strong>.apk</strong> miễn phí:
-            </p>
-
-            <div className="sq-code-box">
-              cd "C:\vũ bài thi\mobile"{'\n'}
-              powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
+            <div style={{ display: 'grid', gap: 16, marginTop: 18, fontSize: 14, color: 'var(--sq-ink-soft)', lineHeight: 1.65 }}>
+              <div style={{ padding: 16, border: '1px solid var(--sq-line)' }}>
+                <strong style={{ color: 'var(--sq-ink)' }}>Trên Android (Chrome):</strong>
+                <div>
+                  Bấm biểu tượng <strong>⋮ (3 chấm)</strong> góc trên phải trình duyệt → chọn{' '}
+                  <strong>“Cài đặt ứng dụng”</strong> hoặc <strong>“Thêm vào màn hình chính”</strong>. App sẽ cài thẳng ra màn hình chính, chạy toàn màn hình không thanh địa chỉ!
+                </div>
+              </div>
+              <div style={{ padding: 16, border: '1px solid var(--sq-line)' }}>
+                <strong style={{ color: 'var(--sq-ink)' }}>Trên iPhone (Safari):</strong>
+                <div>
+                  Bấm nút <strong>Chia sẻ (ô vuông có mũi tên lên)</strong> → cuộn chọn{' '}
+                  <strong>“Thêm vào MH chính” (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.
+                </div>
+              </div>
+              <div style={{ padding: 16, border: '1px solid var(--sq-line)' }}>
+                <strong style={{ color: 'var(--sq-ink)' }}>Tải file cài đặt gốc Android (.APK):</strong>
+                <div style={{ marginTop: 6 }}>
+                  Hệ thống tự động build file <code>an-tam-senior-care.apk</code> qua{' '}
+                  <strong>GitHub Actions</strong> và đăng tại{' '}
+                  <a
+                    href={APP_CONFIG.releasesUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: 'var(--sq-teal)', fontWeight: 600, textDecoration: 'underline' }}
+                  >
+                    GitHub Releases
+                  </a>
+                  .
+                </div>
+              </div>
             </div>
 
-            <ul style={{ fontSize: 13.5, color: 'var(--sq-ink-soft)', paddingLeft: 18, lineHeight: 1.7 }}>
-              <li>
-                Dán link <code>.apk</code> nhận được vào biến môi trường <code>VITE_APK_URL</code>{' '}
-                trên Render/Vercel (hoặc <code>APK_DOWNLOAD_URL</code> ở backend) để nút{' '}
-                <strong>Tải APK</strong> và <strong>mã QR</strong> tự động tải trực tiếp.
-              </li>
-              <li>
-                Hoặc dùng ngay trên <strong>Expo Go</strong>: chạy <code>npx expo start</code> trong
-                thư mục <code>mobile</code> và quét mã QR.
-              </li>
-            </ul>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 22 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 10, marginTop: 22 }}>
               <a
-                href={APP_CONFIG.githubUrl}
+                href={APP_CONFIG.releasesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="sq-btn sq-btn-outline-dark sq-btn-sm"
               >
-                Mở repo GitHub
+                <Download size={14} /> Mở trang tải APK
               </a>
               <button type="button" className="sq-btn sq-btn-dark sq-btn-sm" onClick={() => setApkModalOpen(false)}>
                 Đã hiểu
