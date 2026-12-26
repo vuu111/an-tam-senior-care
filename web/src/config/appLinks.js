@@ -10,6 +10,7 @@ export const DEFAULT_APK_URL = `${GITHUB_REPO_URL}/releases/latest/download/an-t
 export const APP_CONFIG = {
   name: 'An Tâm Senior Care',
   version: '1.0.0',
+  apkSizeLabel: '58.9 MB',
   androidMinVersion: 'Android 8.0+',
   packageName: 'vn.antam.seniorcare',
   // Automatically points to the latest APK published by GitHub Actions Release

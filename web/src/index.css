@@ -1115,3 +1115,28 @@ body,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================
+   HEALTHTECH DASHBOARD POLISH
+   ============================ */
+.page-title {
+  font-family: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.kpi-value {
+  font-family: 'JetBrains Mono', 'Be Vietnam Pro', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-card,
+.card {
+  border-radius: 16px;
+}
+
+[data-theme='dark'] body {
+  background:
+    radial-gradient(600px 360px at 8% 0%, rgba(20, 184, 166, 0.08), transparent 65%),
+    radial-gradient(500px 320px at 96% 10%, rgba(56, 189, 248, 0.06), transparent 65%),
+    #070b0e;
+}
