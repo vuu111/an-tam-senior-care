@@ -13,11 +13,13 @@ import {
 } from 'recharts';
 import api, { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { MOOD_OPTIONS, formatDateVN } from '../utils/constants';
 
 export default function ReportsPage() {
   const { user } = useAuth();
+  const { isDark } = useTheme();
   const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [seniors, setSeniors] = useState([]);
@@ -154,14 +156,21 @@ export default function ReportsPage() {
               <div style={{ width: '100%', height: 260 }}>
                 <ResponsiveContainer>
                   <LineChart data={report.vitalsTrend}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e5" />
-                    <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} />
-                    <YAxis tick={{ fontSize: 12, fill: '#64748b' }} />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(238,243,241,0.1)' : '#e2e8e5'} />
+                    <XAxis dataKey="label" tick={{ fontSize: 12, fill: isDark ? '#9aa8a4' : '#64748b' }} />
+                    <YAxis tick={{ fontSize: 12, fill: isDark ? '#9aa8a4' : '#64748b' }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: isDark ? '#141a19' : '#ffffff',
+                        border: isDark ? '1px solid rgba(238,243,241,0.18)' : '1px solid #e2e8e5',
+                        borderRadius: 8,
+                        color: isDark ? '#eef3f1' : '#1e293b',
+                      }}
+                    />
                     <Legend />
-                    <Line type="monotone" dataKey="sys" name="HA tâm thu" stroke="#0f766e" strokeWidth={2.2} dot={{ r: 3 }} />
-                    <Line type="monotone" dataKey="dia" name="HA tâm trương" stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} />
-                    <Line type="monotone" dataKey="heartRate" name="Nhịp tim" stroke="#d97706" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="sys" name="HA tâm thu" stroke={isDark ? '#2dd4bf' : '#0f766e'} strokeWidth={2.2} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="dia" name="HA tâm trương" stroke={isDark ? '#60a5fa' : '#2563eb'} strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="heartRate" name="Nhịp tim" stroke={isDark ? '#fbbf24' : '#d97706'} strokeWidth={2} dot={{ r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

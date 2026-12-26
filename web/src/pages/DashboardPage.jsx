@@ -20,6 +20,7 @@ import {
 } from 'recharts';
 import api, { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import {
   SHIFT_STATUS,
@@ -31,6 +32,7 @@ import {
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { isDark } = useTheme();
   const { showToast } = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -161,12 +163,19 @@ export default function DashboardPage() {
           <div style={{ width: '100%', height: 240 }}>
             <ResponsiveContainer>
               <BarChart data={data?.shiftTrend7d || []} barGap={4}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e5" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
-                <Tooltip />
-                <Bar dataKey="total" name="Tổng ca" fill="#cbd5e1" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="completed" name="Hoàn thành" fill="#0f766e" radius={[6, 6, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(238,243,241,0.1)' : '#e2e8e5'} vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: isDark ? '#9aa8a4' : '#64748b' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: isDark ? '#9aa8a4' : '#64748b' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDark ? '#141a19' : '#ffffff',
+                    border: isDark ? '1px solid rgba(238,243,241,0.18)' : '1px solid #e2e8e5',
+                    borderRadius: 8,
+                    color: isDark ? '#eef3f1' : '#1e293b',
+                  }}
+                />
+                <Bar dataKey="total" name="Tổng ca" fill={isDark ? '#334155' : '#cbd5e1'} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="completed" name="Hoàn thành" fill={isDark ? '#14b8a6' : '#0f766e'} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -221,7 +230,7 @@ export default function DashboardPage() {
                       border: '1px solid var(--border)',
                       borderRadius: 10,
                       padding: 12,
-                      background: '#fafcfb',
+                      background: 'var(--surface-muted)',
                     }}
                   >
                     <div className="row-between">
@@ -305,7 +314,7 @@ export default function DashboardPage() {
                       {MOOD_OPTIONS[log.mood]?.label}
                     </span>
                   </div>
-                  <div style={{ fontSize: 13, marginTop: 6, color: '#334155' }}>{log.summary}</div>
+                  <div style={{ fontSize: 13, marginTop: 6, color: 'var(--text)' }}>{log.summary}</div>
                   {log.needsFollowUp && (
                     <span className="badge badge-red" style={{ marginTop: 6 }}>
                       <AlertTriangle size={12} /> Cần theo dõi thêm

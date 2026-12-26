@@ -2,17 +2,23 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
+  Copy,
   Download,
+  ExternalLink,
   HeartPulse,
   Menu,
   Play,
+  Server,
+  ShieldCheck,
   Smartphone,
+  Database,
+  Globe,
+  Layers,
   X,
-  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from '../components/ThemeToggle';
@@ -84,49 +90,134 @@ const FEATURES = [
   },
 ];
 
-function CountUp({ end, suffix = '', pad = 0 }) {
-  const [val, setVal] = useState(0);
-  const [started, setStarted] = useState(false);
+const JOURNEY = [
+  {
+    step: '01 · Khởi nguồn',
+    title: 'Từ câu chuyện gia đình',
+    desc: 'Trần Huỳnh Vũ ấp ủ ý tưởng khi thấy nhiều gia đình đi làm xa luôn lo lắng không biết bố mẹ ở nhà ăn uống, uống thuốc và huyết áp thế nào.',
+  },
+  {
+    step: '02 · Kiến trúc MVC',
+    title: 'Thiết kế Backend REST API',
+    desc: 'Xây dựng chuẩn mô hình MVC bằng Node.js, Express và Mongoose với 5 collection liên kết chặt chẽ và bảo mật JWT theo vai trò.',
+  },
+  {
+    step: '03 · Đa nền tảng',
+    title: 'Website & Android đồng bộ',
+    desc: 'Phát triển song song Web React (Vite + Recharts) và ứng dụng di động React Native (Expo) dùng chung một máy chủ dữ liệu.',
+  },
+  {
+    step: '04 · Triển khai Cloud',
+    title: 'MongoDB Atlas & Render',
+    desc: 'Đưa toàn bộ cơ sở dữ liệu lên MongoDB Atlas, API và Website lên Render, sẵn sàng truy cập online từ mọi thiết bị.',
+  },
+];
 
-  useEffect(() => {
-    const el = document.getElementById(`cnt-${end}-${suffix}`);
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setStarted(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.4 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [end, suffix]);
+const GALLERY_PHOTOS = [
+  {
+    src: '/images/embrace-care.jpg',
+    title: 'Nụ cười ấm áp bên người thân',
+    subtitle: 'Mục tiêu lớn nhất của mọi quy trình chăm sóc tận tâm.',
+  },
+  {
+    src: '/images/support-hands.jpg',
+    title: 'Bàn tay luôn sẵn sàng sẻ chia',
+    subtitle: 'Đồng hành nhẹ nhàng trong từng sinh hoạt thường ngày.',
+  },
+  {
+    src: '/images/health-check.jpg',
+    title: 'Đội ngũ điều dưỡng tận tình',
+    subtitle: 'Phân công rõ ràng ca sáng, chiều, tối theo từng hồ sơ.',
+  },
+  {
+    src: '/images/family-album.jpg',
+    title: 'Gắn kết ký ức gia đình',
+    subtitle: 'Giữ gìn tinh thần vui khỏe bên những câu chuyện quen thuộc.',
+  },
+  {
+    src: '/images/evening-calm.jpg',
+    title: 'Buổi tối yên bình',
+    subtitle: 'Nhật ký cuối ngày cập nhật đầy đủ để con cháu an tâm nghỉ ngơi.',
+  },
+  {
+    src: '/images/shift-care.jpg',
+    title: 'Vận động nhẹ đúng lịch',
+    subtitle: 'Tích xác nhận từng bài tập phục hồi và uống thuốc trực tiếp trên app.',
+  },
+];
 
-  useEffect(() => {
-    if (!started) return;
-    const duration = 1100;
-    const start = performance.now();
-    let raf;
-    const tick = (now) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setVal(Math.round(end * eased));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [started, end]);
+const ARCHITECTURE = [
+  {
+    icon: Server,
+    title: 'Node.js & Express MVC',
+    desc: 'Phân tách rõ models, controllers, routes và middleware, dễ mở rộng và bảo trì theo đúng chuẩn đồ án chuyên ngành.',
+  },
+  {
+    icon: Database,
+    title: 'MongoDB Atlas Cloud',
+    desc: 'Lưu trữ đám mây ổn định cho Users, Seniors, CareShifts, FamilyRequests và CareLogs với sao lưu liên tục.',
+  },
+  {
+    icon: Globe,
+    title: 'React + Vite + Recharts',
+    desc: 'Giao diện web hiện đại, chế độ Ngày/Đêm đồng bộ, biểu đồ huyết áp trực quan và hỗ trợ in báo cáo PDF.',
+  },
+  {
+    icon: Smartphone,
+    title: 'React Native (Expo)',
+    desc: 'Ứng dụng Android 5 tab cho điều dưỡng và gia đình, hỗ trợ cấu hình API online & xuất file APK qua EAS Build.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'JWT & Phân quyền RBAC',
+    desc: 'Xác thực an toàn bằng bcrypt + JWT. Gia đình chỉ truy cập hồ sơ người thân mình tạo hoặc được liên kết.',
+  },
+  {
+    icon: Layers,
+    title: 'RESTful API & Postman',
+    desc: 'Hơn 25 endpoints chuẩn REST đi kèm tài liệu docs/API_DOCS.md và bộ kiểm thử Postman sẵn sàng bảo vệ.',
+  },
+];
 
-  const formatted = pad > 0 ? String(val).padStart(pad, '0') : String(val);
-  return (
-    <span id={`cnt-${end}-${suffix}`}>
-      {formatted}
-      {suffix}
-    </span>
-  );
-}
+const TESTIMONIALS = [
+  {
+    quote:
+      '“Đi công tác xa vẫn xem được bố ăn gì sáng nay, huyết áp bao nhiêu và đã uống thuốc chưa — thực sự yên tâm hơn rất nhiều.”',
+    name: 'Nguyễn Thu Hà',
+    role: 'Thành viên gia đình · Hà Nội',
+  },
+  {
+    quote:
+      '“Checklist từng ca giúp em không bao giờ bỏ sót việc đo sinh hiệu hay nhắc thuốc. Ghi nhật ký trên điện thoại chỉ mất chưa tới một phút.”',
+    name: 'Phạm Thị Mai',
+    role: 'Điều dưỡng lão khoa · An Tâm Care',
+  },
+  {
+    quote:
+      '“Điểm hay nhất là mọi phản hồi giữa gia đình và người chăm sóc đều lưu lại minh bạch, kèm báo cáo tuần rất dễ trình bày cho bác sĩ.”',
+    name: 'Trần Đức Huy',
+    role: 'Thành viên gia đình · TP.HCM',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'An Tâm Senior Care hoạt động trên những thiết bị nào?',
+    a: 'Hệ thống chạy đồng bộ trên trình duyệt Web (máy tính, máy tính bảng, điện thoại) và ứng dụng di động Android (React Native / Expo). Cả hai dùng chung một Backend REST API trên Render và cơ sở dữ liệu MongoDB Atlas.',
+  },
+  {
+    q: 'Tài khoản Gia đình có thể tự thêm hồ sơ người cao tuổi không?',
+    a: 'Có. Sau khi đăng nhập vai trò Gia đình, bạn vào mục "Hồ sơ người cao tuổi" và bấm "+ Thêm người cao tuổi" (hoặc bấm trực tiếp trong popup Gửi yêu cầu). Hồ sơ sẽ tự động liên kết vào tài khoản của bạn.',
+  },
+  {
+    q: 'Làm sao để tải và cài file APK trên điện thoại Android?',
+    a: 'Mở thư mục mobile/ và chạy file build-apk.ps1 để Expo EAS Build xuất file .apk miễn phí trên cloud. Sau đó dán link .apk vào biến môi trường VITE_APK_URL trên Render/Vercel để nút "Tải APK" và mã QR hoạt động trực tiếp.',
+  },
+  {
+    q: 'Dữ liệu sức khỏe và phân quyền có an toàn không?',
+    a: 'Mật khẩu được mã hóa bằng bcryptjs, mọi API đều yêu cầu JWT Bearer token và kiểm tra quyền truy cập theo vai trò (admin, caregiver, family). Gia đình chỉ xem và chỉnh sửa được hồ sơ người thân đã liên kết.',
+  },
+];
 
 export default function LandingPage() {
   const { user } = useAuth();
@@ -135,8 +226,11 @@ export default function LandingPage() {
   const [scrollPct, setScrollPct] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const [openFaq, setOpenFaq] = useState(0);
+  const [lightboxPhoto, setLightboxPhoto] = useState(null);
   const [apkModalOpen, setApkModalOpen] = useState(false);
   const [remoteApkUrl, setRemoteApkUrl] = useState(APP_CONFIG.apkUrl);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let rafId = null;
@@ -147,9 +241,6 @@ export default function LandingPage() {
         setScrolled(y > 48);
         const max = document.documentElement.scrollHeight - window.innerHeight;
         setScrollPct(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
-        // Subtle parallax shift for hero backdrop
-        const py = Math.min(y * 0.24, 140);
-        document.documentElement.style.setProperty('--hero-py', `${py.toFixed(1)}px`);
         rafId = null;
       });
     };
@@ -162,7 +253,7 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
-    const els = document.querySelectorAll('.sq-reveal, [data-anim]');
+    const els = document.querySelectorAll('.sq-reveal');
     if (!('IntersectionObserver' in window)) {
       els.forEach((el) => el.classList.add('in-view'));
       return;
@@ -172,17 +263,15 @@ export default function LandingPage() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('in-view');
-          } else if (entry.boundingClientRect.top > window.innerHeight * 0.98) {
-            // Reset only when scrolled completely back above so scrolling down replays smoothly
-            entry.target.classList.remove('in-view');
+            io.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [activeTab]);
+  }, []);
 
   useEffect(() => {
     api
@@ -211,10 +300,19 @@ export default function LandingPage() {
     }
   };
 
+  const handleCopyApiUrl = async () => {
+    try {
+      await navigator.clipboard.writeText('https://an-tam-senior-care.onrender.com/api');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+
   return (
     <div className="sq-root">
       <div className="sq-scroll-bar" style={{ width: `${scrollPct}%` }} />
-      {/* Top Navbar */}
+
+      {/* Sticky Editorial Navbar */}
       <header className={`sq-nav ${scrolled ? 'scrolled' : ''}`}>
         <a href="#top" className="sq-brand">
           <span className="sq-brand-mark">
@@ -224,21 +322,12 @@ export default function LandingPage() {
         </a>
 
         <nav className="sq-nav-links">
-          <a href="#gioi-thieu" className="sq-nav-link">
-            Giới thiệu
-          </a>
-          <a href="#tinh-nang" className="sq-nav-link">
-            Tính năng
-          </a>
-          <a href="#video" className="sq-nav-link">
-            Video
-          </a>
-          <a href="#tai-app" className="sq-nav-link">
-            Tải APK
-          </a>
-          <a href="#vai-tro" className="sq-nav-link">
-            Vai trò
-          </a>
+          <a href="#cau-chuyen" className="sq-nav-link">Câu chuyện</a>
+          <a href="#tinh-nang" className="sq-nav-link">Tính năng</a>
+          <a href="#video" className="sq-nav-link">Video</a>
+          <a href="#hinh-anh" className="sq-nav-link">Hình ảnh</a>
+          <a href="#tai-app" className="sq-nav-link">Tải APK</a>
+          <a href="#faq" className="sq-nav-link">Hỏi đáp</a>
         </nav>
 
         <div className="sq-nav-actions">
@@ -248,7 +337,7 @@ export default function LandingPage() {
               to="/dashboard"
               className={`sq-btn sq-btn-sm ${scrolled ? 'sq-btn-dark' : 'sq-btn-light'}`}
             >
-              Vào bảng điều khiển <ArrowRight size={14} />
+              Bảng điều khiển <ArrowRight size={14} />
             </Link>
           ) : (
             <>
@@ -281,36 +370,20 @@ export default function LandingPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span className="sq-brand">
-                <span className="sq-brand-mark">
-                  <HeartPulse size={15} />
-                </span>
+                <span className="sq-brand-mark"><HeartPulse size={15} /></span>
                 AN TÂM
               </span>
-              <button
-                type="button"
-                className="sq-icon-circle"
-                onClick={() => setMenuOpen(false)}
-                aria-label="Đóng menu"
-              >
+              <button type="button" className="sq-icon-circle" onClick={() => setMenuOpen(false)} aria-label="Đóng menu">
                 <X size={20} />
               </button>
             </div>
             <div className="sq-mobile-drawer-links">
-              <a href="#gioi-thieu" onClick={() => setMenuOpen(false)}>
-                Giới thiệu
-              </a>
-              <a href="#tinh-nang" onClick={() => setMenuOpen(false)}>
-                Tính năng
-              </a>
-              <a href="#video" onClick={() => setMenuOpen(false)}>
-                Phim giới thiệu
-              </a>
-              <a href="#tai-app" onClick={() => setMenuOpen(false)}>
-                Tải APK Android
-              </a>
-              <a href="#vai-tro" onClick={() => setMenuOpen(false)}>
-                Vai trò sử dụng
-              </a>
+              <a href="#cau-chuyen" onClick={() => setMenuOpen(false)}>Câu chuyện Trần Huỳnh Vũ</a>
+              <a href="#tinh-nang" onClick={() => setMenuOpen(false)}>Tính năng cốt lõi</a>
+              <a href="#video" onClick={() => setMenuOpen(false)}>Video thực tế</a>
+              <a href="#hinh-anh" onClick={() => setMenuOpen(false)}>Thư viện hình ảnh</a>
+              <a href="#tai-app" onClick={() => setMenuOpen(false)}>Tải APK Android</a>
+              <a href="#faq" onClick={() => setMenuOpen(false)}>Câu hỏi thường gặp</a>
             </div>
           </div>
           <div style={{ display: 'grid', gap: 12 }}>
@@ -322,34 +395,22 @@ export default function LandingPage() {
             >
               {user ? 'Vào bảng điều khiển' : 'Đăng nhập hệ thống'}
             </Link>
-            <button
-              type="button"
-              className="sq-btn sq-btn-outline-light"
-              onClick={() => {
-                setMenuOpen(false);
-                handleDownloadClick();
-              }}
-            >
-              <Download size={15} /> Tải app Android APK
-            </button>
           </div>
         </div>
       )}
 
       {/* Hero Section */}
       <section id="top" className="sq-hero">
-        <div className="sq-hero-parallax">
-          <img
-            src="/images/hero-care.jpg"
-            alt="Điều dưỡng chăm sóc người cao tuổi trong không gian ngập nắng"
-            className="sq-hero-bg"
-          />
-        </div>
+        <img
+          src="/images/hero-care.jpg"
+          alt="Điều dưỡng chăm sóc người cao tuổi trong không gian ngập nắng"
+          className="sq-hero-bg"
+        />
         <div className="sq-hero-scrim" />
 
         <div className="sq-container sq-hero-inner">
           <div className="sq-hero-stagger">
-            <div className="sq-eyebrow">An Tâm Senior Care · Web & Android</div>
+            <div className="sq-eyebrow">An Tâm Senior Care · Phát triển bởi Trần Huỳnh Vũ</div>
             <h1 className="sq-hero-title">
               Chăm sóc tận tâm,
               <br />
@@ -357,8 +418,7 @@ export default function LandingPage() {
             </h1>
             <p className="sq-hero-sub">
               Nền tảng quản lý ca hỗ trợ sinh hoạt, điều dưỡng phụ trách, nhật ký sinh hiệu và kết nối
-              gia đình — được thiết kế tối giản, rõ ràng và đồng bộ trực tiếp giữa Website và ứng
-              dụng Android.
+              gia đình — đồng bộ trực tiếp giữa Website và ứng dụng di động Android.
             </p>
             <div className="sq-hero-cta">
               <Link to={user ? '/dashboard' : '/login'} className="sq-btn sq-btn-light">
@@ -368,7 +428,7 @@ export default function LandingPage() {
                 <Download size={15} /> Tải APK Android
               </a>
               <a href="#video" className="sq-btn sq-btn-outline-light">
-                <Play size={14} /> Xem phim giới thiệu
+                <Play size={14} /> Xem video thực tế
               </a>
             </div>
           </div>
@@ -388,67 +448,114 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-        <a href="#gioi-thieu" className="sq-scroll-cue" aria-label="Cuộn xuống">
-          <span>Khám phá</span>
-          <ArrowDown size={14} />
-        </a>
       </section>
 
-      {/* Editorial Manifesto */}
-      <section id="gioi-thieu" className="sq-section sq-reveal">
+      {/* Founder Story Section — Trần Huỳnh Vũ */}
+      <section id="cau-chuyen" className="sq-section">
         <div className="sq-container">
-          <div className="sq-manifesto-grid">
-            <div data-anim="left">
-              <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
-                Triết lý thiết kế
+          <div className="sq-founder-grid">
+            <div className="sq-founder-photo-wrap sq-reveal">
+              <div className="sq-founder-photo">
+                <img
+                  src="/images/embrace-care.jpg"
+                  alt="Nụ cười hạnh phúc giữa người thân và người cao tuổi"
+                />
               </div>
-              <h2 className="sq-display">
-                Mọi sự <em>an tâm</em> đều bắt đầu từ tính minh bạch.
-              </h2>
+              <div className="sq-founder-caption">
+                <strong>An Tâm Senior Care</strong>
+                <span>Câu chuyện dự án · Trần Huỳnh Vũ</span>
+              </div>
             </div>
-            <div data-anim="right" style={{ '--d': '140ms' }}>
+
+            <div className="sq-reveal" style={{ '--d': '90ms' }}>
+              <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
+                Câu chuyện sáng lập
+              </div>
+              <h2 className="sq-display" style={{ marginBottom: 28 }}>
+                Từ nỗi trăn trở của một người con — <em>Trần Huỳnh Vũ</em>.
+              </h2>
+
+              <blockquote className="sq-quote-block">
+                “Với tôi, công nghệ ý nghĩa nhất không phải là những tính năng phức tạp, mà là giúp
+                con cháu ở xa vẫn yên lòng khi biết ông bà hôm nay ăn ngon miệng, uống thuốc đúng giờ
+                và mỉm cười bình an.”
+              </blockquote>
+
               <p className="sq-lead">
-                Chăm sóc người thân lớn tuổi không nên bị phân mảnh trong những cuốn sổ tay rời rạc
-                hay các tin nhắn trôi mất mỗi ngày. <strong>An Tâm Senior Care</strong> gom trọn
-                lịch phân ca, checklist công việc, chỉ số sinh hiệu và lời dặn của gia đình vào một
-                không gian tinh gọn, dễ đọc và tức thì.
+                Dự án <strong>An Tâm Senior Care</strong> được khởi xướng và phát triển bởi{' '}
+                <strong>Trần Huỳnh Vũ</strong> xuất phát từ thực tế rất gần gũi: giữa nhịp sống bận
+                rộn, nhiều gia đình phải gửi gắm việc chăm sóc cha mẹ lớn tuổi cho điều dưỡng hoặc
+                người thân luân phiên, nhưng thông tin lại rời rạc qua từng tờ giấy ghi chú và tin
+                nhắn ngắn ngủi.
               </p>
-              <p className="sq-lead" style={{ marginBottom: 32 }}>
-                Dữ liệu từ ứng dụng di động Android của điều dưỡng và cổng thông tin Website của gia
-                đình cùng kết nối về một máy chủ REST API (Node.js · Express · MongoDB Atlas), đảm
-                bảo mọi cập nhật đều chính xác theo thời gian thực.
+              <p className="sq-lead">
+                Từ mong muốn đó, tôi thiết kế một hệ sinh thái trọn vẹn gồm{' '}
+                <strong>Website quản trị & cổng gia đình</strong>,{' '}
+                <strong>ứng dụng Android React Native</strong> và{' '}
+                <strong>máy chủ Node.js – Express – MongoDB Atlas</strong> dùng chung, giúp mọi ca
+                chăm sóc, chỉ số sinh hiệu và lời dặn của gia đình luôn minh bạch, ấm áp và dễ theo
+                dõi mỗi ngày.
               </p>
-              <Link to={user ? '/dashboard' : '/login'} className="sq-btn sq-btn-dark">
-                Trải nghiệm ngay <ArrowUpRight size={15} />
-              </Link>
+
+              <div className="sq-signature">
+                <div className="sq-signature-name">Trần Huỳnh Vũ</div>
+                <div className="sq-signature-role">
+                  Tác giả & Người phát triển · Đề tài 20 – Senior Care
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                <Link to={user ? '/dashboard' : '/login'} className="sq-btn sq-btn-dark">
+                  Khám phá hệ thống <ArrowUpRight size={15} />
+                </Link>
+                <a
+                  href={APP_CONFIG.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sq-btn sq-btn-outline-dark"
+                >
+                  Xem mã nguồn <ExternalLink size={14} />
+                </a>
+              </div>
             </div>
           </div>
 
-          <div className="sq-stats-strip">
-            <div data-anim="up" style={{ '--d': '0ms' }}>
-              <div className="sq-stat-num"><CountUp end={5} pad={2} /></div>
+          {/* Development Journey Timeline */}
+          <div className="sq-journey sq-reveal">
+            {JOURNEY.map((j) => (
+              <div key={j.step} className="sq-journey-item">
+                <div className="sq-journey-step">{j.step}</div>
+                <h4>{j.title}</h4>
+                <p>{j.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="sq-stats-strip sq-reveal">
+            <div>
+              <div className="sq-stat-num">05</div>
               <div className="sq-stat-label">Phân hệ quản trị đồng bộ</div>
             </div>
-            <div data-anim="up" style={{ '--d': '110ms' }}>
-              <div className="sq-stat-num"><CountUp end={14} suffix="+" /></div>
-              <div className="sq-stat-label">Ngày dữ liệu mẫu thực tế</div>
+            <div>
+              <div className="sq-stat-num">25+</div>
+              <div className="sq-stat-label">RESTful API Endpoints</div>
             </div>
-            <div data-anim="up" style={{ '--d': '220ms' }}>
-              <div className="sq-stat-num"><CountUp end={100} suffix="%" /></div>
+            <div>
+              <div className="sq-stat-num">100%</div>
               <div className="sq-stat-label">Phân quyền JWT theo vai trò</div>
             </div>
-            <div data-anim="up" style={{ '--d': '330ms' }}>
-              <div className="sq-stat-num">Web + App</div>
-              <div className="sq-stat-label">Cùng một RESTful API</div>
+            <div>
+              <div className="sq-stat-num">Cloud</div>
+              <div className="sq-stat-label">Render & MongoDB Atlas</div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Interactive Feature Showcase */}
-      <section id="tinh-nang" className="sq-section sq-section-stone sq-reveal">
+      <section id="tinh-nang" className="sq-section sq-section-stone">
         <div className="sq-container">
-          <div className="sq-showcase-header" data-anim="up">
+          <div className="sq-showcase-header sq-reveal">
             <div>
               <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
                 Tính năng cốt lõi
@@ -462,7 +569,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="sq-tab-list" role="tablist" data-anim="up" style={{ '--d': '100ms' }}>
+          <div className="sq-tab-list sq-reveal" role="tablist">
             {FEATURES.map((f, idx) => (
               <button
                 key={f.id}
@@ -478,8 +585,8 @@ export default function LandingPage() {
             ))}
           </div>
 
-          <div className="sq-feature-panel sq-panel-animate" key={currentFeature.id}>
-            <div className="sq-feature-media" data-anim="clip">
+          <div className="sq-feature-panel sq-fade" key={currentFeature.id}>
+            <div className="sq-feature-media">
               <img src={currentFeature.image} alt={currentFeature.tabTitle} />
               <div className="sq-media-overlay-card">
                 <div>
@@ -496,7 +603,7 @@ export default function LandingPage() {
                     height: 34,
                     borderRadius: '50%',
                     background: '#2dd4bf',
-                    color: '#0d0d0d',
+                    color: '#0f1111',
                     display: 'grid',
                     placeItems: 'center',
                     flexShrink: 0,
@@ -507,7 +614,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="sq-feature-copy" data-anim="right" style={{ '--d': '150ms' }}>
+            <div className="sq-feature-copy">
               <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
                 {currentFeature.num} / {currentFeature.tabTitle}
               </div>
@@ -529,35 +636,72 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Dark Cinematic Video Reel Showcase */}
-      <section id="video" className="sq-section sq-section-dark sq-reveal">
+      {/* Dark Video Showcase (3 Real HD MP4 clips) */}
+      <section id="video" className="sq-section sq-section-dark">
         <div className="sq-container">
-          <div className="sq-video-head" data-anim="up">
+          <div className="sq-video-head sq-reveal">
             <div>
               <div className="sq-eyebrow" style={{ color: '#5eead4' }}>
-                Phim giới thiệu
+                Video thực tế
               </div>
               <h2 className="sq-display">
-                Một ngày chăm sóc <em>cùng An Tâm</em>.
+                Một ngày bình yên <em>cùng An Tâm</em>.
               </h2>
             </div>
             <p style={{ maxWidth: 420, margin: 0, fontSize: 14.5, color: 'rgba(255,255,255,0.72)' }}>
-              Thước phim tương tác mô phỏng toàn bộ hành trình từ ca sáng, xác nhận checklist, ghi
-              nhận sinh hiệu cho đến khoảnh khắc gia đình an tâm xem báo cáo.
+              Ba thước phim HD thể hiện tinh thần của nền tảng: tận tâm, dịu dàng và luôn đồng hành
+              cùng người cao tuổi trong từng khoảnh khắc đời thường.
             </p>
           </div>
 
-          <div data-anim="scale" style={{ '--d': '160ms' }}>
+          <div className="sq-reveal" style={{ '--d': '80ms' }}>
             <VideoShowcase />
           </div>
         </div>
       </section>
 
-      {/* Dedicated Android APK Download Hub */}
-      <section id="tai-app" className="sq-section sq-reveal">
+      {/* Curated Photo Gallery with Lightbox */}
+      <section id="hinh-anh" className="sq-section">
+        <div className="sq-container">
+          <div className="sq-showcase-header sq-reveal">
+            <div>
+              <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
+                Thư viện hình ảnh
+              </div>
+              <h2 className="sq-display">
+                Những <em>khoảnh khắc</em> đáng trân trọng.
+              </h2>
+            </div>
+            <span style={{ fontSize: 13, color: 'var(--sq-muted)' }}>
+              Nhấn vào từng ảnh để xem toàn màn hình
+            </span>
+          </div>
+
+          <div className="sq-gallery-mosaic">
+            {GALLERY_PHOTOS.map((photo, idx) => (
+              <button
+                key={photo.src}
+                type="button"
+                className="sq-photo-tile sq-reveal"
+                style={{ '--d': `${(idx % 3) * 70}ms` }}
+                onClick={() => setLightboxPhoto(photo)}
+              >
+                <img src={photo.src} alt={photo.title} />
+                <div className="sq-photo-tile-caption">
+                  <strong>{photo.title}</strong>
+                  <span>{photo.subtitle}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Mobile Android APK Download Hub */}
+      <section id="tai-app" className="sq-section sq-section-stone">
         <div className="sq-container">
           <div className="sq-apk-grid">
-            <div className="sq-apk-visual" data-anim="clip">
+            <div className="sq-apk-visual sq-reveal">
               <img
                 src="/images/mobile-showcase.jpg"
                 alt="Ứng dụng di động An Tâm Senior Care trên Android"
@@ -568,7 +712,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div data-anim="right" style={{ '--d': '140ms' }}>
+            <div className="sq-reveal" style={{ '--d': '80ms' }}>
               <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
                 Ứng dụng di động
               </div>
@@ -576,9 +720,8 @@ export default function LandingPage() {
                 Mang theo <em>An Tâm</em> trên mọi chiếc điện thoại Android.
               </h2>
               <p className="sq-lead" style={{ marginTop: 18, marginBottom: 0 }}>
-                Thiết kế dành riêng cho người chăm sóc và gia đình khi di chuyển: xác nhận ca chỉ
-                bằng một chạm, cập nhật nhật ký sinh hiệu nhanh và theo dõi báo cáo 14 ngày ngay
-                trong tầm tay.
+                Xác nhận ca chỉ bằng một chạm, cập nhật nhật ký sinh hiệu nhanh và theo dõi báo cáo
+                14 ngày mọi lúc, kết nối trực tiếp tới máy chủ online Render & MongoDB Atlas.
               </p>
 
               <div className="sq-apk-specs">
@@ -591,53 +734,34 @@ export default function LandingPage() {
                   <span>Hệ điều hành</span>
                 </div>
                 <div className="sq-apk-spec">
-                  <strong>APK / Expo</strong>
-                  <span>Cài đặt nhanh</span>
+                  <strong>Online API</strong>
+                  <span>Đồng bộ 24/7</span>
                 </div>
               </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 <button type="button" className="sq-btn sq-btn-dark" onClick={handleDownloadClick}>
                   <Download size={16} />
-                  {resolvedApkUrl ? 'Tải file APK trực tiếp' : 'Tải APK & Hướng dẫn cài đặt'}
+                  {resolvedApkUrl ? 'Tải file APK trực tiếp' : 'Tải APK & Hướng dẫn'}
                 </button>
-                <a
-                  href={APP_CONFIG.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sq-btn sq-btn-outline-dark"
-                >
-                  Mã nguồn GitHub <ExternalLink size={14} />
-                </a>
+                <button type="button" className="sq-btn sq-btn-outline-dark" onClick={handleCopyApiUrl}>
+                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                  {copied ? 'Đã copy API URL' : 'Copy link API'}
+                </button>
               </div>
 
               <div className="sq-qr-box">
-                <div
-                  style={{
-                    padding: 10,
-                    background: '#fff',
-                    border: '1px solid rgba(13,13,13,0.1)',
-                    flexShrink: 0,
-                  }}
-                >
-                  <QRCodeSVG value={qrValue} size={108} level="M" fgColor="#0d0d0d" />
+                <div style={{ padding: 10, background: '#fff', border: '1px solid rgba(15,17,17,0.1)', flexShrink: 0 }}>
+                  <QRCodeSVG value={qrValue} size={108} level="M" fgColor="#0f1111" />
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
-                    {resolvedApkUrl
-                      ? 'Quét mã QR để tải file APK'
-                      : 'Quét mã QR để mở trang tải trên điện thoại'}
+                    {resolvedApkUrl ? 'Quét mã QR để tải file APK' : 'Quét mã QR để mở trên điện thoại'}
                   </div>
                   <div style={{ fontSize: 13, color: 'var(--sq-muted)', lineHeight: 1.55 }}>
-                    {resolvedApkUrl ? (
-                      'Hướng camera điện thoại Android vào mã QR để tải trực tiếp file cài đặt An Tâm Senior Care.'
-                    ) : (
-                      <>
-                        Bấm nút <strong>Tải APK & Hướng dẫn cài đặt</strong> để xem lệnh xuất file{' '}
-                        <code>.apk</code> miễn phí bằng Expo EAS Build và cách gắn link tải tự động
-                        lên website này.
-                      </>
-                    )}
+                    {resolvedApkUrl
+                      ? 'Hướng camera điện thoại Android vào mã QR để tải trực tiếp file cài đặt.'
+                      : 'Cấu hình sẵn mobile/eas.json & build-apk.ps1 để xuất file .apk miễn phí trên Expo Cloud.'}
                   </div>
                 </div>
               </div>
@@ -645,7 +769,7 @@ export default function LandingPage() {
               <div className="sq-install-steps">
                 <div className="sq-install-step">
                   <span className="sq-step-idx">1</span>
-                  <span>Tải file cài đặt <strong>an-tam-senior-care.apk</strong> (hoặc mở qua ứng dụng Expo Go).</span>
+                  <span>Tải file <strong>an-tam-senior-care.apk</strong> (hoặc mở qua ứng dụng Expo Go).</span>
                 </div>
                 <div className="sq-install-step">
                   <span className="sq-step-idx">2</span>
@@ -653,7 +777,7 @@ export default function LandingPage() {
                 </div>
                 <div className="sq-install-step">
                   <span className="sq-step-idx">3</span>
-                  <span>Đăng nhập bằng tài khoản Điều dưỡng, Gia đình hoặc Quản lý — dữ liệu tự đồng bộ với Website.</span>
+                  <span>Đăng nhập — ứng dụng tự động đồng bộ trực tiếp với Website & Atlas.</span>
                 </div>
               </div>
             </div>
@@ -661,60 +785,77 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Editorial Gallery & Stories */}
-      <section className="sq-section sq-section-stone sq-reveal">
+      {/* Architecture Overview */}
+      <section id="kien-truc" className="sq-section">
         <div className="sq-container">
-          <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
-            Không gian kết nối
+          <div className="sq-reveal">
+            <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
+              Kiến trúc kỹ thuật
+            </div>
+            <h2 className="sq-display" style={{ maxWidth: 740 }}>
+              Xây dựng chuẩn mực, <em>sẵn sàng</em> mở rộng.
+            </h2>
           </div>
-          <h2 className="sq-display" style={{ maxWidth: 720 }}>
-            Được xây dựng cho cả <em>người chăm sóc</em> lẫn <em>gia đình</em>.
-          </h2>
 
-          <div className="sq-gallery-grid">
-            <div className="sq-story-card sq-story-wide" data-anim="left">
-              <img src="/images/family-connect.jpg" alt="Gia đình trò chuyện video cùng người cao tuổi" />
-              <div className="sq-story-overlay">
-                <span style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.8, marginBottom: 6 }}>
-                  Kết nối mỗi ngày
-                </span>
-                <h4>Khoảng cách không còn là rào cản</h4>
-                <p style={{ margin: 0, fontSize: 14, opacity: 0.86, maxWidth: 500 }}>
-                  Từ nơi làm việc xa nhà, con cháu vẫn nắm rõ bữa ăn, giấc ngủ, chỉ số huyết áp và
-                  những nụ cười bình yên của ông bà mỗi ngày.
-                </p>
-              </div>
-            </div>
+          <div className="sq-arch-grid sq-reveal" style={{ '--d': '80ms' }}>
+            {ARCHITECTURE.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="sq-arch-cell">
+                  <Icon size={22} color="#0f766e" />
+                  <h4>{item.title}</h4>
+                  <p>{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-            <div className="sq-story-card sq-story-tall" data-anim="right" style={{ '--d': '160ms' }}>
-              <img src="/images/vitals-journal.jpg" alt="Kiểm tra huyết áp và ghi nhật ký sinh hiệu" />
-              <div className="sq-story-overlay">
-                <span style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', opacity: 0.8, marginBottom: 6 }}>
-                  Chính xác từng chỉ số
-                </span>
-                <h4>Nhật ký gọn gàng trong 30 giây</h4>
-                <p style={{ margin: 0, fontSize: 14, opacity: 0.86 }}>
-                  Tối ưu thao tác nhập liệu để điều dưỡng dành nhiều thời gian hơn cho việc lắng nghe
-                  và chăm sóc thực tế.
-                </p>
-              </div>
+      {/* Testimonials */}
+      <section className="sq-section sq-section-stone">
+        <div className="sq-container">
+          <div className="sq-reveal">
+            <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
+              Cảm nhận người dùng
             </div>
+            <h2 className="sq-display">
+              Sự an tâm được <em>chia sẻ</em> mỗi ngày.
+            </h2>
+          </div>
+
+          <div className="sq-testi-grid">
+            {TESTIMONIALS.map((t, idx) => (
+              <div
+                key={t.name}
+                className="sq-testi-card sq-reveal"
+                style={{ '--d': `${idx * 70}ms` }}
+              >
+                <p className="sq-testi-quote">{t.quote}</p>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 14 }}>{t.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--sq-muted)', marginTop: 2 }}>{t.role}</div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Roles Quick Entry */}
-      <section id="vai-tro" className="sq-section sq-reveal">
+      <section id="vai-tro" className="sq-section">
         <div className="sq-container">
-          <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
-            Dành cho 3 vai trò
+          <div className="sq-reveal">
+            <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
+              Dành cho 3 vai trò
+            </div>
+            <h2 className="sq-display">
+              Chọn vai trò để <em>bắt đầu</em> trải nghiệm.
+            </h2>
           </div>
-          <h2 className="sq-display">
-            Chọn vai trò để <em>bắt đầu</em> trải nghiệm.
-          </h2>
 
-          <div className="sq-roles-grid">
-            <div className="sq-role-card" data-anim="up" style={{ '--d': '0ms' }}>
+          <div className="sq-roles-grid sq-reveal" style={{ '--d': '80ms' }}>
+            <div className="sq-role-card">
               <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--sq-muted)' }}>
                 01 / Quản trị viên
               </span>
@@ -732,7 +873,7 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <div className="sq-role-card" data-anim="up" style={{ '--d': '140ms' }}>
+            <div className="sq-role-card">
               <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--sq-muted)' }}>
                 02 / Nhân sự trực ca
               </span>
@@ -750,14 +891,14 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <div className="sq-role-card" data-anim="up" style={{ '--d': '280ms' }}>
+            <div className="sq-role-card">
               <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--sq-muted)' }}>
                 03 / Người thân
               </span>
               <h3>Gia đình</h3>
               <p>
-                Theo dõi báo cáo sức khỏe trực quan, biểu đồ huyết áp và tuân thủ thuốc, xác nhận
-                đã xem nhật ký và gửi yêu cầu chăm sóc bất cứ lúc nào.
+                Thêm hồ sơ người thân, theo dõi báo cáo sức khỏe trực quan, xác nhận đã xem nhật ký
+                và gửi yêu cầu chăm sóc bất cứ lúc nào.
               </p>
               <button
                 type="button"
@@ -771,25 +912,64 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* FAQ Accordion */}
+      <section id="faq" className="sq-section sq-section-stone">
+        <div className="sq-container">
+          <div className="sq-reveal">
+            <div className="sq-eyebrow" style={{ color: 'var(--sq-muted)' }}>
+              Giải đáp nhanh
+            </div>
+            <h2 className="sq-display">Câu hỏi thường gặp.</h2>
+          </div>
+
+          <div className="sq-faq-list sq-reveal" style={{ '--d': '80ms' }}>
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="sq-faq-item">
+                  <button
+                    type="button"
+                    className="sq-faq-q"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      size={18}
+                      style={{
+                        flexShrink: 0,
+                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.25s ease',
+                      }}
+                    />
+                  </button>
+                  {isOpen && <div className="sq-faq-a sq-fade">{item.a}</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Editorial Footer */}
       <footer className="sq-footer">
         <div className="sq-container">
           <div className="sq-footer-top">
             <div>
               <h3 className="sq-footer-wordmark">An Tâm Senior Care</h3>
-              <p style={{ color: 'rgba(255,255,255,0.68)', maxWidth: 380, fontSize: 14, lineHeight: 1.7 }}>
-                Đề tài 20: Senior Care — Hệ thống chăm sóc người cao tuổi đa nền tảng gồm Website
-                React, ứng dụng Android React Native (Expo) và Backend Node.js + Express + MongoDB.
+              <p style={{ color: 'rgba(255,255,255,0.68)', maxWidth: 400, fontSize: 14, lineHeight: 1.7 }}>
+                Thực hiện bởi <strong>Trần Huỳnh Vũ</strong> — Đề tài 20: Senior Care (Website React,
+                ứng dụng Android React Native Expo và Backend Node.js + Express + MongoDB Atlas).
               </p>
             </div>
 
             <div>
               <h5>Điều hướng</h5>
               <ul>
-                <li><a href="#gioi-thieu">Giới thiệu</a></li>
+                <li><a href="#cau-chuyen">Câu chuyện Trần Huỳnh Vũ</a></li>
                 <li><a href="#tinh-nang">Tính năng cốt lõi</a></li>
-                <li><a href="#video">Phim giới thiệu</a></li>
-                <li><a href="#tai-app">Tải ứng dụng Android</a></li>
+                <li><a href="#video">Video thực tế</a></li>
+                <li><a href="#hinh-anh">Thư viện hình ảnh</a></li>
               </ul>
             </div>
 
@@ -820,18 +1000,43 @@ export default function LandingPage() {
                     Kiểm tra API Health
                   </a>
                 </li>
+                <li>
+                  <a href="#faq">Câu hỏi thường gặp</a>
+                </li>
               </ul>
             </div>
           </div>
 
           <div className="sq-footer-bottom">
-            <span>© {new Date().getFullYear()} An Tâm Senior Care. Đề tài 20 – NodeJS & React Native.</span>
+            <span>© {new Date().getFullYear()} An Tâm Senior Care · Thiết kế & phát triển bởi Trần Huỳnh Vũ.</span>
             <span>Package: {APP_CONFIG.packageName} · v{APP_CONFIG.version}</span>
           </div>
         </div>
       </footer>
 
-      {/* APK Build / Download Guide Modal (only shown if VITE_APK_URL is not yet configured) */}
+      {/* Photo Lightbox */}
+      {lightboxPhoto && (
+        <div className="sq-lightbox" onClick={() => setLightboxPhoto(null)}>
+          <button
+            type="button"
+            className="sq-icon-circle"
+            onClick={() => setLightboxPhoto(null)}
+            aria-label="Đóng ảnh"
+            style={{ position: 'absolute', top: 24, right: 24 }}
+          >
+            <X size={20} />
+          </button>
+          <img src={lightboxPhoto.src} alt={lightboxPhoto.title} onClick={(e) => e.stopPropagation()} />
+          <div style={{ textAlign: 'center', marginTop: 18 }}>
+            <div style={{ fontFamily: 'var(--sq-serif)', fontSize: 22 }}>{lightboxPhoto.title}</div>
+            <div style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.72)', marginTop: 4 }}>
+              {lightboxPhoto.subtitle}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* APK Guide Modal */}
       {apkModalOpen && (
         <div className="sq-modal-backdrop" onClick={() => setApkModalOpen(false)}>
           <div className="sq-modal" onClick={(e) => e.stopPropagation()}>
@@ -855,9 +1060,9 @@ export default function LandingPage() {
             </div>
 
             <p style={{ fontSize: 14, color: 'var(--sq-ink-soft)', marginTop: 14, lineHeight: 1.65 }}>
-              Cấu hình <code>mobile/eas.json</code> (profile <code>preview</code> xuất thẳng file{' '}
-              <strong>.apk</strong>) đã được chuẩn bị sẵn trong dự án. Máy hiện tại chưa cài Android
-              SDK nên bạn có thể build APK miễn phí trên cloud Expo bằng 1 lệnh PowerShell:
+              Cấu hình <code>mobile/eas.json</code> đã trỏ sẵn tới API online{' '}
+              <code>https://an-tam-senior-care.onrender.com/api</code>. Chạy 1 lệnh sau trên
+              PowerShell để Expo cloud xuất file <strong>.apk</strong> miễn phí:
             </p>
 
             <div className="sq-code-box">
@@ -865,22 +1070,15 @@ export default function LandingPage() {
               powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
             </div>
 
-            <p style={{ fontSize: 13.5, color: 'var(--sq-ink-soft)', lineHeight: 1.65 }}>
-              Sau khi Expo trả về đường dẫn tải file <code>.apk</code>:
-            </p>
             <ul style={{ fontSize: 13.5, color: 'var(--sq-ink-soft)', paddingLeft: 18, lineHeight: 1.7 }}>
               <li>
-                <strong>Cách 1 (Khuyên dùng):</strong> Dán link đó vào biến môi trường{' '}
-                <code>VITE_APK_URL</code> trên Vercel — nút <strong>Tải APK</strong> và{' '}
-                <strong>mã QR</strong> trên trang này sẽ tự động kích hoạt link tải trực tiếp.
+                Dán link <code>.apk</code> nhận được vào biến môi trường <code>VITE_APK_URL</code>{' '}
+                trên Render/Vercel (hoặc <code>APK_DOWNLOAD_URL</code> ở backend) để nút{' '}
+                <strong>Tải APK</strong> và <strong>mã QR</strong> tự động tải trực tiếp.
               </li>
               <li>
-                <strong>Cách 2:</strong> Tải file <code>.apk</code> về đặt tại{' '}
-                <code>web/public/downloads/an-tam-senior-care.apk</code> rồi push lại lên GitHub.
-              </li>
-              <li>
-                <strong>Dùng thử nhanh ngay:</strong> Mở app <strong>Expo Go</strong> trên Android,
-                chạy <code>npx expo start</code> trong thư mục <code>mobile</code> và quét mã QR.
+                Hoặc dùng ngay trên <strong>Expo Go</strong>: chạy <code>npx expo start</code> trong
+                thư mục <code>mobile</code> và quét mã QR.
               </li>
             </ul>
 

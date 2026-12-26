@@ -253,7 +253,7 @@ export default function SeniorsPage() {
                   <span className={`badge ${st.badge}`}>{st.label}</span>
                 </div>
 
-                <div style={{ fontSize: 12.5, display: 'grid', gap: 5, color: '#475569' }}>
+                <div style={{ fontSize: 12.5, display: 'grid', gap: 5, color: 'var(--text-muted)' }}>
                   <div className="row-gap">
                     <MapPin size={14} className="muted" /> {s.roomOrAddress || 'Chưa cập nhật phòng'}
                   </div>

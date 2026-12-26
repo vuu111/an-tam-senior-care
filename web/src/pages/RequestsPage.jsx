@@ -164,7 +164,7 @@ export default function RequestsPage() {
                   </div>
                 </div>
 
-                <p style={{ margin: 0, fontSize: 13.5, color: '#334155' }}>{r.description}</p>
+                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text)' }}>{r.description}</p>
 
                 <div className="row-between muted" style={{ fontSize: 12 }}>
                   <span className="row-gap">

@@ -1,89 +1,57 @@
-# An Tâm Senior Care – Hệ thống Chăm sóc Người Cao Tuổi
+# An Tâm Senior Care – Nền tảng Chăm sóc Người Cao Tuổi
 
-Đề tài **20. Senior Care – Chăm sóc người cao tuổi**: Quản lý ca hỗ trợ sinh hoạt, người phụ trách, yêu cầu gia đình và nhật ký. Người chăm sóc xác nhận công việc, cập nhật nhật ký; gia đình xem báo cáo.
-
-Sản phẩm gồm **3 thành phần dùng chung một Backend REST API**:
-1. **`backend/`**: Node.js + Express + MongoDB (Mongoose) theo mô hình **MVC**, JWT Auth & phân quyền (`admin`, `caregiver`, `family`).
-2. **`web/`**: Website quản trị & gia đình xây dựng bằng **React + Vite + Recharts**.
-3. **`mobile/`**: Ứng dụng di động Android xây dựng bằng **React Native (Expo)** + React Navigation.
+**Tác giả & Người phát triển:** **Trần Huỳnh Vũ**  
+**Đề tài:** 20. Senior Care – Quản lý ca hỗ trợ sinh hoạt, người phụ trách, yêu cầu gia đình và nhật ký.
 
 ---
 
-## Cấu trúc thư mục
-
-```text
-C:\vũ bài thi\
-├── backend/                # REST API (Node.js - Express - MongoDB MVC)
-│   ├── config/db.js
-│   ├── controllers/        # auth, user, senior, shift, request, log, report
-│   ├── middleware/         # JWT auth, role guard, error handler
-│   ├── models/             # User, Senior, CareShift, FamilyRequest, CareLog
-│   ├── routes/             # RESTful endpoints
-│   ├── scripts/seed.js     # Khởi tạo dữ liệu mẫu 14 ngày
-│   └── server.js
-├── web/                    # React + Vite Dashboard & Family Portal
-├── mobile/                 # React Native (Expo) Android App
-└── docs/
-    ├── API_DOCS.md
-    └── SeniorCare.postman_collection.json
-```
+## Liên kết Online đang hoạt động
+- **Website (Render Static Site):** https://an-tam-senior-care-1.onrender.com
+- **Backend REST API (Render + MongoDB Atlas):** https://an-tam-senior-care.onrender.com/api/health
+- **Mã nguồn GitHub:** https://github.com/vuu111/an-tam-senior-care
 
 ---
 
-## Tài khoản mẫu (sau khi chạy `npm run seed`)
-
-Mật khẩu dùng chung: **`Password@123`**
-
-| Vai trò | Email | Quyền chính |
-|---|---|---|
-| Quản lý điều phối (`admin`) | `admin@antam.vn` | Quản lý người cao tuổi, nhân sự, phân ca, xem toàn bộ báo cáo |
-| Điều dưỡng (`caregiver`) | `mai.care@antam.vn` | Nhận ca, xác nhận checklist việc, ghi nhật ký, phản hồi yêu cầu |
-| Điều dưỡng (`caregiver`) | `tuan.care@antam.vn` | Nhận ca, xác nhận checklist việc, ghi nhật ký, phản hồi yêu cầu |
-| Gia đình (`family`) | `ha.family@antam.vn` | Xem báo cáo sức khỏe cụ Nguyễn Văn An, gửi yêu cầu, xác nhận nhật ký |
-| Gia đình (`family`) | `huy.family@antam.vn` | Xem báo cáo cụ Trần Thị Lan & cụ Lê Hoàng Minh, gửi yêu cầu |
+## Thành phần hệ thống
+1. **`backend/`** — Node.js + Express + MongoDB (Mongoose) theo mô hình **MVC**, JWT Auth & phân quyền RBAC (`admin`, `caregiver`, `family`).
+   - Hỗ trợ tài khoản `family` tự thêm và cập nhật hồ sơ người thân.
+   - Endpoint `GET /api/app/info` cung cấp thông tin phiên bản và đường dẫn tải Android APK.
+2. **`web/`** — Website React + Vite + Recharts:
+   - Trang giới thiệu phong cách biên tập tối giản kiểu **Squarespace**.
+   - **Câu chuyện sáng lập – Trần Huỳnh Vũ** kèm hành trình phát triển dự án.
+   - **3 video thực tế HD MP4** (`web/public/videos/`) + playlist tự chuyển chương + toàn màn hình.
+   - **Thư viện 6 ảnh thực tế** (`web/public/images/`) có **Lightbox** xem phóng to.
+   - **Khu vực tải Android APK** kèm **mã QR thật**, thông số, hướng dẫn cài đặt & nút copy link API.
+   - **Chế độ Ngày / Đêm (Light / Dark Mode)** toàn hệ thống (Landing, Login, Dashboard, biểu đồ Recharts).
+   - **Hiệu ứng động tinh tế** (subtle fade-up, hairline scroll progress, smooth tab & FAQ accordion).
+3. **`mobile/`** — Ứng dụng Android React Native (Expo SDK 52):
+   - 5 tab: Tổng quan, Ca hỗ trợ & Checklist, Nhật ký sinh hiệu, Yêu cầu gia đình, Báo cáo 14 ngày.
+   - Mặc định kết nối thẳng tới `https://an-tam-senior-care.onrender.com/api`.
+   - Cấu hình sẵn `eas.json` và `build-apk.ps1` để xuất file `.apk` miễn phí trên Expo Cloud.
+4. **`docs/`** — Tài liệu endpoint [API_DOCS.md](docs/API_DOCS.md) và bộ kiểm thử Postman [SeniorCare.postman_collection.json](docs/SeniorCare.postman_collection.json).
 
 ---
 
-## Hướng dẫn chạy dự án
+## Tài khoản mẫu (Mật khẩu chung: `Password@123`)
+| Vai trò | Email |
+|---|---|
+| Gia đình (`admin@antam.vn` trên Atlas — có sẵn 3 cụ, 18 nhật ký, 3 yêu cầu) | `admin@antam.vn` |
+| Điều dưỡng | `mai.care@antam.vn` |
+| Điều dưỡng | `tuan.care@antam.vn` |
+| Gia đình | `ha.family@antam.vn` |
 
-### 1. Khởi động MongoDB & Backend API (`http://localhost:5000`)
-Đảm bảo dịch vụ **MongoDB** đang chạy tại `127.0.0.1:27017`.
+---
 
+## Chạy cục bộ (Local)
 ```powershell
-cd "C:\vũ bài thi\backend"
-npm install
-npm run seed    # Chạy 1 lần để nạp dữ liệu mẫu
-npm run dev     # Chạy server tại http://localhost:5000
-```
+# Chạy Backend (port 5000) + Website (port 5173)
+powershell -ExecutionPolicy Bypass -File "C:\vũ bài thi\start-dev.ps1"
 
-Kiểm tra nhanh: mở `http://localhost:5000/api/health`.
-
-### 2. Chạy Website (`http://localhost:5173`)
-```powershell
-cd "C:\vũ bài thi\web"
-npm install
-npm run dev
-```
-
-### 3. Chạy ứng dụng Android React Native (Expo)
-```powershell
+# Chạy ứng dụng Android (Expo)
 cd "C:\vũ bài thi\mobile"
-npm install --legacy-peer-deps
 npx expo start
+
+# Xuất file cài đặt Android .APK qua Expo EAS Build
+cd "C:\vũ bài thi\mobile"
+powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
 ```
-- **Máy ảo Android (Android Emulator)**: mặc định ứng dụng gọi `http://10.0.2.2:5000/api`.
-- **Điện thoại thật (Expo Go)**: mở mục *Cấu hình địa chỉ máy chủ API* trên màn hình đăng nhập và đổi sang `http://<IP_LAN_CỦA_MÁY_TÍNH>:5000/api`.
-
----
-
-## Kiểm thử REST API
-Import file [`docs/SeniorCare.postman_collection.json`](docs/SeniorCare.postman_collection.json) vào Postman để test toàn bộ nhóm API:
-- Auth (`/api/auth/*`)
-- Người dùng (`/api/users/*`)
-- Hồ sơ người cao tuổi (`/api/seniors/*`)
-- Ca hỗ trợ sinh hoạt & checklist (`/api/shifts/*`)
-- Yêu cầu gia đình (`/api/requests/*`)
-- Nhật ký chăm sóc (`/api/logs/*`)
-- Báo cáo tổng hợp (`/api/reports/*`)
-
-Xem chi tiết endpoint tại [`docs/API_DOCS.md`](docs/API_DOCS.md).
