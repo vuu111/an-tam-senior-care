@@ -3,10 +3,10 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const ThemeContext = createContext(null);
 
 const getInitialTheme = () => {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   const saved = localStorage.getItem('sc_theme');
   if (saved === 'light' || saved === 'dark') return saved;
-  return 'dark';
+  return 'light';
 };
 
 export const ThemeProvider = ({ children }) => {

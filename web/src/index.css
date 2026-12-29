@@ -1136,7 +1136,7 @@ body,
 
 [data-theme='dark'] body {
   background:
-    radial-gradient(600px 360px at 8% 0%, rgba(20, 184, 166, 0.08), transparent 65%),
-    radial-gradient(500px 320px at 96% 10%, rgba(56, 189, 248, 0.06), transparent 65%),
-    #070b0e;
+    radial-gradient(640px 380px at 10% 0%, rgba(91, 191, 180, 0.08), transparent 68%),
+    radial-gradient(520px 320px at 94% 12%, rgba(133, 187, 214, 0.06), transparent 68%),
+    #101817;
 }

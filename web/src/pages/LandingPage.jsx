@@ -349,11 +349,11 @@ export default function LandingPage() {
           <div>
             <div className="ht-pill">
               <span className="ht-live-dot" />
-              <span className="ht-mono">LIVE · RENDER + MONGODB ATLAS · APK v{APP_CONFIG.version}</span>
+              <span>Hệ thống trực tuyến · Phiên bản v{APP_CONFIG.version}</span>
             </div>
 
             <h1 className="ht-hero-title">
-              Nền tảng <span className="ht-gradient-text">HealthTech</span> chăm sóc người cao tuổi thế hệ mới.
+              Công nghệ <span className="ht-gradient-text">dịu dàng</span>, chăm sóc người thân trọn vẹn mỗi ngày.
             </h1>
 
             <p className="ht-hero-sub">
@@ -416,16 +416,16 @@ export default function LandingPage() {
                   <div style={{ fontWeight: 700 }}>Cụ Nguyễn Văn An</div>
                   <div style={{ fontSize: 11, opacity: 0.78 }}>Phòng 201 · Điều dưỡng Phạm Thị Mai</div>
                 </div>
-                <span className="ht-mono" style={{ color: '#2dd4bf', fontWeight: 700, fontSize: 11 }}>
-                  ● ỔN ĐỊNH
+                <span className="ht-mono" style={{ color: '#9ee5db', fontWeight: 600, fontSize: 11 }}>
+                  ● Ổn định
                 </span>
               </div>
             </div>
 
             <div className="ht-ecg-box">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ht-accent)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <Activity size={14} /> LIVE ECG SIGNAL
+                <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ht-accent)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Activity size={14} /> Nhịp tim theo dõi
                 </span>
                 <span className="ht-mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--ht-ink)' }}>
                   {bpm} bpm
@@ -442,9 +442,9 @@ export default function LandingPage() {
                 />
                 <defs>
                   <linearGradient id="ecgGrad" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#14b8a6" />
-                    <stop offset="0.55" stopColor="#38bdf8" />
-                    <stop offset="1" stopColor="#2dd4bf" />
+                    <stop stopColor="#1f8c82" />
+                    <stop offset="0.55" stopColor="#5caea6" />
+                    <stop offset="1" stopColor="#5997b8" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -461,7 +461,7 @@ export default function LandingPage() {
               </div>
               <div className="ht-tele-tile">
                 <div className="ht-tele-label">Checklist ca</div>
-                <div className="ht-tele-val" style={{ color: 'var(--ht-cyan)' }}>5/5</div>
+                <div className="ht-tele-val" style={{ color: 'var(--ht-sky)' }}>5/5</div>
               </div>
             </div>
           </div>
@@ -570,7 +570,7 @@ export default function LandingPage() {
                   <span>Hoàn thành ca 14 ngày</span>
                 </div>
                 <div className="ht-spec-box">
-                  <strong style={{ color: 'var(--ht-cyan)' }}>128/80</strong>
+                  <strong style={{ color: 'var(--ht-sky)' }}>128/80</strong>
                   <span>Huyết áp trung bình</span>
                 </div>
                 <div className="ht-spec-box">
@@ -636,13 +636,13 @@ export default function LandingPage() {
       <section id="video" className="ht-section ht-video-section">
         <div className="ht-container">
           <div className="ht-section-head ht-reveal" style={{ maxWidth: 760 }}>
-            <div className="ht-pill" style={{ color: '#2dd4bf', borderColor: 'rgba(45,212,191,0.35)' }}>
-              <Play size={12} /> VIDEO SHOWCASE · HD
+            <div className="ht-pill" style={{ color: '#a8e0d8', background: 'rgba(125,211,201,0.14)', borderColor: 'rgba(125,211,201,0.28)' }}>
+              <Play size={12} /> Thước phim thực tế
             </div>
-            <h2 className="ht-h2" style={{ color: '#f1f7f6' }}>
-              Trải nghiệm thực tế cùng <span className="ht-gradient-text">An Tâm</span>.
+            <h2 className="ht-h2" style={{ color: '#f0f5f4' }}>
+              Trải nghiệm bình yên cùng <span style={{ color: '#8ad4cb' }}>An Tâm</span>.
             </h2>
-            <p className="ht-sub" style={{ color: '#94a3b8' }}>
+            <p className="ht-sub" style={{ color: '#aec0bc' }}>
               Ba thước phim HD thể hiện trọn vẹn tinh thần chăm sóc tận tâm và sự bình yên mà hệ
               thống hướng tới mỗi ngày.
             </p>
@@ -664,27 +664,27 @@ export default function LandingPage() {
                   <div className="ht-phone-app-head">
                     <img src="/icons/icon-192.png" alt="An Tâm App Icon" />
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: 16 }}>An Tâm Senior Care</div>
-                      <div className="ht-mono" style={{ fontSize: 11, color: '#2dd4bf' }}>
-                        v{APP_CONFIG.version} · APK READY
+                      <div style={{ fontWeight: 700, fontSize: 16, color: '#1b2c2a' }}>An Tâm Senior Care</div>
+                      <div className="ht-mono" style={{ fontSize: 11, color: '#147a71' }}>
+                        v{APP_CONFIG.version} · Sẵn sàng cài đặt
                       </div>
                     </div>
                   </div>
                   <div className="ht-phone-widget">
-                    <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>CA HÔM NAY</div>
-                    <div style={{ fontWeight: 700, fontSize: 15 }}>Cụ Nguyễn Văn An</div>
-                    <div style={{ fontSize: 12, opacity: 0.78, marginTop: 2 }}>
+                    <div style={{ fontSize: 11, color: '#687e7a', marginBottom: 4 }}>CA HÔM NAY</div>
+                    <div style={{ fontWeight: 700, fontSize: 15, color: '#1b2c2a' }}>Cụ Nguyễn Văn An</div>
+                    <div style={{ fontSize: 12, color: '#5b6f6c', marginTop: 2 }}>
                       07:00 – 11:30 · Hoàn thành 5/5 việc
                     </div>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                     <div className="ht-phone-widget">
-                      <div style={{ fontSize: 10.5, opacity: 0.65 }}>HUYẾT ÁP</div>
-                      <div className="ht-mono" style={{ fontSize: 18, fontWeight: 700, color: '#2dd4bf' }}>122/78</div>
+                      <div style={{ fontSize: 10.5, color: '#687e7a' }}>HUYẾT ÁP</div>
+                      <div className="ht-mono" style={{ fontSize: 18, fontWeight: 600, color: '#147a71' }}>122/78</div>
                     </div>
                     <div className="ht-phone-widget">
-                      <div style={{ fontSize: 10.5, opacity: 0.65 }}>NHỊP TIM</div>
-                      <div className="ht-mono" style={{ fontSize: 18, fontWeight: 700, color: '#38bdf8' }}>{bpm}</div>
+                      <div style={{ fontSize: 10.5, color: '#687e7a' }}>NHỊP TIM</div>
+                      <div className="ht-mono" style={{ fontSize: 18, fontWeight: 600, color: '#4a89a8' }}>{bpm}</div>
                     </div>
                   </div>
                   <a
