@@ -14,9 +14,11 @@ import {
   X,
   Calendar,
   ExternalLink,
+  Images,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from './ThemeToggle';
+import { ScrollToTopButton } from './PageTransition';
 import { ROLE_LABELS, initials, formatDateVN, todayISO } from '../utils/constants';
 
 const ROUTE_TITLES = {
@@ -130,6 +132,9 @@ export default function Layout() {
               <div className="user-role">{ROLE_LABELS[user?.role] || user?.role}</div>
             </div>
           </div>
+          <NavLink to="/gallery" className="sidebar-link-btn">
+            <Images size={14} /> Thư viện ảnh (18)
+          </NavLink>
           <NavLink to="/welcome" className="sidebar-link-btn accent">
             <ExternalLink size={14} /> Trang giới thiệu & Tải APK
           </NavLink>
@@ -166,6 +171,7 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+      <ScrollToTopButton />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import {
@@ -12,8 +12,10 @@ import {
   Download,
   ExternalLink,
   HeartPulse,
+  Images,
   Mail,
   MapPin,
+  Maximize2,
   Menu,
   MessageSquareHeart,
   NotebookPen,
@@ -29,6 +31,9 @@ import ThemeToggle from '../components/ThemeToggle';
 import VideoShowcase from '../components/VideoShowcase';
 import Scrollytelling3D from '../components/Scrollytelling3D';
 import Tilt3D from '../components/Tilt3D';
+import PhotoLightbox from '../components/PhotoLightbox';
+import { ScrollToTopButton, useBiDirectionalReveal } from '../components/PageTransition';
+import { CATEGORY_LABEL_MAP, GALLERY_CATEGORIES, GALLERY_ITEMS } from '../data/galleryData';
 import api from '../api/client';
 import { APP_CONFIG } from '../config/appLinks';
 import '../styles/landing.css';
@@ -56,38 +61,7 @@ const SERVICES = [
   },
 ];
 
-const GALLERY_PHOTOS = [
-  {
-    src: '/images/embrace-care.jpg',
-    title: 'Nụ cười ấm áp mỗi ngày',
-    subtitle: 'Trái tim của dịch vụ chăm sóc tận tâm.',
-  },
-  {
-    src: '/images/support-hands.jpg',
-    title: 'Bàn tay luôn sẻ chia',
-    subtitle: 'Đồng hành nhẹ nhàng trong từng sinh hoạt.',
-  },
-  {
-    src: '/images/health-check.jpg',
-    title: 'Điều dưỡng chuyên môn cao',
-    subtitle: 'Phân công ca rõ ràng theo từng hồ sơ.',
-  },
-  {
-    src: '/images/family-album.jpg',
-    title: 'Lưu giữ ký ức gia đình',
-    subtitle: 'Giữ gìn tinh thần lạc quan, vui khỏe.',
-  },
-  {
-    src: '/images/evening-calm.jpg',
-    title: 'Buổi tối yên bình',
-    subtitle: 'Báo cáo cuối ngày gửi thẳng tới con cháu.',
-  },
-  {
-    src: '/images/shift-care.jpg',
-    title: 'Vận động phục hồi nhẹ nhàng',
-    subtitle: 'Xác nhận bài tập trực tiếp trên ứng dụng.',
-  },
-];
+const FEATURED_GALLERY = GALLERY_ITEMS.filter((i) => i.featured);
 
 const TESTIMONIALS = [
   {
@@ -136,12 +110,20 @@ export default function LandingPage() {
   const [scrollPct, setScrollPct] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
-  const [lightboxPhoto, setLightboxPhoto] = useState(null);
+  const [galleryCat, setGalleryCat] = useState('all');
+  const [lightboxIdx, setLightboxIdx] = useState(null);
   const [apkModalOpen, setApkModalOpen] = useState(false);
   const [remoteApkUrl, setRemoteApkUrl] = useState(APP_CONFIG.apkUrl);
   const [copied, setCopied] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [pwaInstalled, setPwaInstalled] = useState(false);
+  const rootRef = useRef(null);
+  const aboutRef = useRef(null);
+
+  const visibleGallery = useMemo(() => {
+    if (galleryCat === 'all') return FEATURED_GALLERY;
+    return GALLERY_ITEMS.filter((p) => p.category === galleryCat);
+  }, [galleryCat]);
 
   useEffect(() => {
     const onBeforeInstall = (e) => {
@@ -169,6 +151,17 @@ export default function LandingPage() {
         setScrolled(y > 60);
         const max = document.documentElement.scrollHeight - window.innerHeight;
         setScrollPct(max > 0 ? Math.min(100, Math.round((y / max) * 100)) : 0);
+
+        if (rootRef.current) {
+          const heroP = Math.max(0, Math.min(1.2, y / Math.max(window.innerHeight, 640)));
+          rootRef.current.style.setProperty('--hero-p', heroP.toFixed(3));
+        }
+        if (aboutRef.current) {
+          const rect = aboutRef.current.getBoundingClientRect();
+          const vh = window.innerHeight || 800;
+          const aboutP = Math.max(-0.5, Math.min(1, (vh - rect.top) / (vh + rect.height)));
+          aboutRef.current.style.setProperty('--about-p', aboutP.toFixed(3));
+        }
         rafId = null;
       });
     };
@@ -180,26 +173,7 @@ export default function LandingPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const els = document.querySelectorAll('.xc-reveal');
-    if (!('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('in-view'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+  useBiDirectionalReveal([galleryCat]);
 
   useEffect(() => {
     if (!import.meta.env.VITE_API_URL && typeof window !== 'undefined' && window.location.hostname === 'localhost') {
@@ -235,7 +209,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="xc-root">
+    <div className="xc-root" ref={rootRef}>
       <div className="xc-scroll-bar" style={{ width: `${scrollPct}%` }} />
 
       {/* Top Contact / Trust Bar (Xtra Elderly Care signature) */}
@@ -276,6 +250,7 @@ export default function LandingPage() {
             <a href="#3d-story" className="xc-nav-link">3D Story</a>
             <a href="#cau-chuyen" className="xc-nav-link">Câu chuyện</a>
             <a href="#video" className="xc-nav-link">Video</a>
+            <Link to="/gallery" className="xc-nav-link">Thư viện ảnh</Link>
             <a href="#tai-app" className="xc-nav-link">Tải APK</a>
             <a href="#faq" className="xc-nav-link">Hỏi đáp</a>
           </nav>
@@ -325,6 +300,7 @@ export default function LandingPage() {
               <a href="#3d-story" onClick={() => setMenuOpen(false)}>3D Scrollytelling</a>
               <a href="#cau-chuyen" onClick={() => setMenuOpen(false)}>Câu chuyện Trần Huỳnh Vũ</a>
               <a href="#video" onClick={() => setMenuOpen(false)}>Video thực tế</a>
+              <Link to="/gallery" onClick={() => setMenuOpen(false)}>Thư viện ảnh ({GALLERY_ITEMS.length})</Link>
               <a href="#tai-app" onClick={() => setMenuOpen(false)}>Tải APK Android</a>
               <a href="#faq" onClick={() => setMenuOpen(false)}>Câu hỏi thường gặp</a>
             </div>
@@ -377,7 +353,7 @@ export default function LandingPage() {
           </div>
 
           <Tilt3D max={7}>
-            <div className="xc-hero-media">
+            <div className="xc-hero-media parallax-hero-media">
               <div className="xc-hero-arch-bg" />
               <div className="xc-hero-arch">
                 <img
@@ -385,7 +361,7 @@ export default function LandingPage() {
                   alt="Điều dưỡng chăm sóc người cao tuổi trong không gian ấm áp"
                 />
               </div>
-              <div className="xc-hero-badge-card">
+              <div className="xc-hero-badge-card parallax-hero-badge">
                 <div className="xc-hero-badge-icon">
                   <ShieldCheck size={22} />
                 </div>
@@ -453,7 +429,7 @@ export default function LandingPage() {
       <Scrollytelling3D />
 
       {/* About & Founder Story — Trần Huỳnh Vũ (Overlapping Arched Photos) */}
-      <section id="cau-chuyen" className="xc-section xc-section-ivory">
+      <section id="cau-chuyen" className="xc-section xc-section-ivory" ref={aboutRef}>
         <div className="xc-container xc-about-grid">
           <div className="xc-overlap-wrap xc-reveal">
             <Tilt3D max={5}>
@@ -461,7 +437,7 @@ export default function LandingPage() {
                 <img src="/images/embrace-care.jpg" alt="Nụ cười hạnh phúc giữa gia đình và người cao tuổi" />
               </div>
             </Tilt3D>
-            <div className="xc-overlap-sub">
+            <div className="xc-overlap-sub parallax-about-sub">
               <img src="/images/support-hands.jpg" alt="Bàn tay sẻ chia chăm sóc" />
             </div>
           </div>
@@ -661,31 +637,68 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Photo Gallery */}
+      {/* Photo Gallery Preview with Filter Pills + Full Library Link */}
       <section id="hinh-anh" className="xc-section">
         <div className="xc-container">
           <div className="xc-section-head center xc-reveal">
             <div className="xc-eyebrow" style={{ justifyContent: 'center' }}>Thư viện hình ảnh</div>
             <h2 className="xc-h2">Khoảnh khắc ấm áp mỗi ngày</h2>
-            <p className="xc-lead">Nhấn vào từng bức ảnh để xem kích thước đầy đủ.</p>
+            <p className="xc-lead">
+              Lọc theo chủ đề hoặc nhấn vào từng bức ảnh để mở trình xem toàn màn hình, chuyển ảnh bằng phím ← / →.
+            </p>
           </div>
 
-          <div className="xc-gallery">
-            {GALLERY_PHOTOS.map((photo, idx) => (
+          <div className="gal-filter-bar xc-reveal" role="tablist" aria-label="Lọc thư viện ảnh">
+            {GALLERY_CATEGORIES.map((cat) => {
+              const count =
+                cat.id === 'all'
+                  ? FEATURED_GALLERY.length
+                  : GALLERY_ITEMS.filter((i) => i.category === cat.id).length;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={galleryCat === cat.id}
+                  className={`gal-pill ${galleryCat === cat.id ? 'active' : ''}`}
+                  onClick={() => {
+                    setGalleryCat(cat.id);
+                    setLightboxIdx(null);
+                  }}
+                >
+                  <span>{cat.label}</span>
+                  <span className="gal-pill-count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div key={galleryCat} className="xc-gallery">
+            {visibleGallery.map((photo, idx) => (
               <button
-                key={photo.src}
+                key={photo.id}
                 type="button"
-                className="xc-photo-card xc-reveal"
-                style={{ '--d': `${(idx % 3) * 60}ms` }}
-                onClick={() => setLightboxPhoto(photo)}
+                className="xc-photo-card gal-tile-anim"
+                style={{ '--d': `${(idx % 3) * 65}ms` }}
+                onClick={() => setLightboxIdx(idx)}
               >
-                <img src={photo.src} alt={photo.title} />
+                <span className="xc-photo-badge">{CATEGORY_LABEL_MAP[photo.category]}</span>
+                <span className="xc-photo-zoom" aria-hidden="true">
+                  <Maximize2 size={15} />
+                </span>
+                <img src={photo.src} alt={photo.title} loading="lazy" />
                 <div className="xc-photo-cap">
                   <strong>{photo.title}</strong>
                   <span>{photo.subtitle}</span>
                 </div>
               </button>
             ))}
+          </div>
+
+          <div className="xc-reveal" style={{ textAlign: 'center', marginTop: 38 }}>
+            <Link to="/gallery" className="xc-btn xc-btn-peach">
+              <Images size={16} /> Xem toàn bộ kho {GALLERY_ITEMS.length} ảnh <ArrowRight size={15} />
+            </Link>
           </div>
         </div>
       </section>
@@ -823,6 +836,7 @@ export default function LandingPage() {
                 <li><a href="#3d-story">3D Scrollytelling</a></li>
                 <li><a href="#cau-chuyen">Câu chuyện Trần Huỳnh Vũ</a></li>
                 <li><a href="#video">Video thực tế</a></li>
+                <li><Link to="/gallery">Thư viện ảnh ({GALLERY_ITEMS.length})</Link></li>
               </ul>
             </div>
             <div>
@@ -850,25 +864,15 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Photo Lightbox */}
-      {lightboxPhoto && (
-        <div className="sq-lightbox" onClick={() => setLightboxPhoto(null)}>
-          <button
-            type="button"
-            className="sq-icon-circle"
-            onClick={() => setLightboxPhoto(null)}
-            aria-label="Đóng ảnh"
-            style={{ position: 'absolute', top: 24, right: 24 }}
-          >
-            <X size={20} />
-          </button>
-          <img src={lightboxPhoto.src} alt={lightboxPhoto.title} onClick={(e) => e.stopPropagation()} />
-          <div style={{ textAlign: 'center', marginTop: 16 }}>
-            <div style={{ fontFamily: 'var(--xc-serif)', fontSize: 22 }}>{lightboxPhoto.title}</div>
-            <div style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.75)', marginTop: 4 }}>{lightboxPhoto.subtitle}</div>
-          </div>
-        </div>
-      )}
+      {/* Enhanced Photo Lightbox Carousel */}
+      <PhotoLightbox
+        items={visibleGallery}
+        activeIndex={lightboxIdx}
+        onClose={() => setLightboxIdx(null)}
+        onSelect={setLightboxIdx}
+      />
+
+      <ScrollToTopButton />
 
       {/* iPhone / PWA Modal */}
       {apkModalOpen && (

@@ -3,7 +3,9 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 import Layout from './components/Layout';
+import { PageTransition } from './components/PageTransition';
 import LandingPage from './pages/LandingPage';
+import GalleryPage from './pages/GalleryPage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import SeniorsPage from './pages/SeniorsPage';
@@ -27,37 +29,40 @@ export default function App() {
       <AuthProvider>
         <ToastProvider>
           <BrowserRouter>
-            <Routes>
-              {/* Public Squarespace-inspired editorial homepage */}
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/welcome" element={<LandingPage />} />
-              <Route path="/login" element={<LoginPage />} />
+            <PageTransition>
+              <Routes>
+                {/* Public editorial homepage & full photo library */}
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/welcome" element={<LandingPage />} />
+                <Route path="/gallery" element={<GalleryPage />} />
+                <Route path="/login" element={<LoginPage />} />
 
-              {/* Authenticated management & family portal */}
-              <Route
-                element={
-                  <ProtectedRoute>
-                    <Layout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/seniors" element={<SeniorsPage />} />
-                <Route path="/shifts" element={<ShiftsPage />} />
-                <Route path="/requests" element={<RequestsPage />} />
-                <Route path="/logs" element={<LogsPage />} />
-                <Route path="/reports" element={<ReportsPage />} />
+                {/* Authenticated management & family portal */}
                 <Route
-                  path="/users"
                   element={
-                    <ProtectedRoute roles={['admin']}>
-                      <UsersPage />
+                    <ProtectedRoute>
+                      <Layout />
                     </ProtectedRoute>
                   }
-                />
-              </Route>
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+                >
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/seniors" element={<SeniorsPage />} />
+                  <Route path="/shifts" element={<ShiftsPage />} />
+                  <Route path="/requests" element={<RequestsPage />} />
+                  <Route path="/logs" element={<LogsPage />} />
+                  <Route path="/reports" element={<ReportsPage />} />
+                  <Route
+                    path="/users"
+                    element={
+                      <ProtectedRoute roles={['admin']}>
+                        <UsersPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </PageTransition>
           </BrowserRouter>
         </ToastProvider>
       </AuthProvider>

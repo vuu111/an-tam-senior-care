@@ -167,7 +167,7 @@ html {
 .xc-nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
 }
 
 .xc-nav-link {
@@ -1382,17 +1382,7 @@ html {
   box-shadow: var(--xc-shadow-lg);
 }
 
-/* Reveal */
-.xc-reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
-}
-
-.xc-reveal.in-view {
-  opacity: 1;
-  transform: translateY(0);
-}
+/* Reveal rules are defined in src/styles/motion.css (bi-directional down & up) */
 
 /* Responsive */
 @media (max-width: 1080px) {
