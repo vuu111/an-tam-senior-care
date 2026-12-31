@@ -563,20 +563,20 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <div className="xc-phone-tile">
-                    <div style={{ fontSize: 10.5, color: '#7d7068', marginBottom: 4 }}>CA HÔM NAY</div>
+                    <div style={{ fontSize: 10.5, color: '#647e85', marginBottom: 4 }}>CA HÔM NAY</div>
                     <div style={{ fontWeight: 700, fontSize: 15 }}>Cụ Nguyễn Văn An</div>
-                    <div style={{ fontSize: 12, color: '#5c5048', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: '#3d5b63', marginTop: 2 }}>
                       07:00 – 11:30 · Hoàn thành 5/5 việc
                     </div>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                     <div className="xc-phone-tile">
-                      <div style={{ fontSize: 10, color: '#7d7068' }}>HUYẾT ÁP</div>
-                      <div style={{ fontFamily: 'var(--xc-mono)', fontSize: 18, fontWeight: 700, color: '#2b7a72' }}>122/78</div>
+                      <div style={{ fontSize: 10, color: '#647e85' }}>HUYẾT ÁP</div>
+                      <div style={{ fontFamily: 'var(--xc-mono)', fontSize: 18, fontWeight: 700, color: '#0f766e' }}>122/78</div>
                     </div>
                     <div className="xc-phone-tile">
-                      <div style={{ fontSize: 10, color: '#7d7068' }}>SPO2</div>
-                      <div style={{ fontFamily: 'var(--xc-mono)', fontSize: 18, fontWeight: 700, color: '#d38d6d' }}>98%</div>
+                      <div style={{ fontSize: 10, color: '#647e85' }}>SPO2</div>
+                      <div style={{ fontFamily: 'var(--xc-mono)', fontSize: 18, fontWeight: 700, color: '#248a9c' }}>98%</div>
                     </div>
                   </div>
                   <a
@@ -637,7 +637,7 @@ export default function LandingPage() {
 
             <div className="xc-qr-box">
               <div style={{ padding: 10, borderRadius: 12, background: '#fff', border: '1px solid rgba(55,46,41,0.1)', flexShrink: 0 }}>
-                <QRCodeSVG value={resolvedApkUrl} size={106} level="M" fgColor="#372e29" />
+                <QRCodeSVG value={resolvedApkUrl} size={106} level="M" fgColor="#123038" />
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
@@ -807,7 +807,7 @@ export default function LandingPage() {
                 <span className="xc-brand-mark"><HeartPulse size={20} /></span>
                 <span>
                   An Tâm
-                  <span className="xc-brand-sub" style={{ color: '#e7a98b' }}>Senior Care</span>
+                  <span className="xc-brand-sub" style={{ color: '#74d1c9' }}>Senior Care</span>
                 </span>
               </div>
               <p style={{ color: 'rgba(246,237,231,0.72)', fontSize: 13.5, maxWidth: 380, lineHeight: 1.7 }}>
